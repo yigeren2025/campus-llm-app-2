@@ -1,0 +1,868 @@
+{
+  "protocol": {
+    "data": {
+      "file": "data/interactions.csv",
+      "n_users": 320,
+      "n_items": 60,
+      "n_interactions": 5290,
+      "matrix": "ml/data.py:build_matrix(interactions)"
+    },
+    "ks": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      7,
+      42
+    ],
+    "kmeans": {
+      "implementation": "ml/cluster.py:kmeans (post unit-13 fix)",
+      "iters": 100,
+      "initialization": "random choice of k distinct rows without replacement; single initialization",
+      "distance": "squared Euclidean for assignment; normalized by feature representation"
+    },
+    "silhouette": "ml/cluster.py:silhouette using Euclidean pairwise distances",
+    "feature_definitions": {
+      "row_L2": "每行交互向量除以该行 L2 范数（分母加 1e-9），当前 train.py 口径",
+      "raw_R": "原始 0/1 交互矩阵 R，不做行归一化"
+    },
+    "aggregation": "mean and sample standard deviation (ddof=1) over 5 seeds per feature x k",
+    "inertia_comparability": "compare inertia only within the same feature scale; raw_R and row_L2 inertias are not directly comparable",
+    "plotting": "none"
+  },
+  "features": [
+    {
+      "name": "row_L2",
+      "label": "row L2",
+      "definition": "每行交互向量除以该行 L2 范数（分母加 1e-9），当前 train.py 口径"
+    },
+    {
+      "name": "raw_R",
+      "label": "raw R",
+      "definition": "原始 0/1 交互矩阵 R，不做行归一化"
+    }
+  ],
+  "ks": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    7,
+    42
+  ],
+  "per_run": [
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 2,
+      "seed": 0,
+      "silhouette": 0.143387,
+      "inertia": 205.132557
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 2,
+      "seed": 1,
+      "silhouette": 0.143347,
+      "inertia": 205.119456
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 2,
+      "seed": 2,
+      "silhouette": 0.143228,
+      "inertia": 205.130228
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 2,
+      "seed": 7,
+      "silhouette": 0.143347,
+      "inertia": 205.119456
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 2,
+      "seed": 42,
+      "silhouette": 0.143228,
+      "inertia": 205.130228
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 3,
+      "seed": 0,
+      "silhouette": 0.129723,
+      "inertia": 195.075532
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 3,
+      "seed": 1,
+      "silhouette": -0.010843,
+      "inertia": 198.666262
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 3,
+      "seed": 2,
+      "silhouette": 0.118647,
+      "inertia": 200.862413
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 3,
+      "seed": 7,
+      "silhouette": 0.130271,
+      "inertia": 195.087139
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 3,
+      "seed": 42,
+      "silhouette": 0.115781,
+      "inertia": 194.636254
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 4,
+      "seed": 0,
+      "silhouette": 0.067449,
+      "inertia": 195.139014
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 4,
+      "seed": 1,
+      "silhouette": 0.000549,
+      "inertia": 187.917483
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 4,
+      "seed": 2,
+      "silhouette": 0.092326,
+      "inertia": 189.269275
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 4,
+      "seed": 7,
+      "silhouette": 0.070735,
+      "inertia": 195.078279
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 4,
+      "seed": 42,
+      "silhouette": 0.092061,
+      "inertia": 189.245062
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 5,
+      "seed": 0,
+      "silhouette": 0.082953,
+      "inertia": 184.636478
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 5,
+      "seed": 1,
+      "silhouette": 0.017704,
+      "inertia": 183.369093
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 5,
+      "seed": 2,
+      "silhouette": 0.077938,
+      "inertia": 184.534617
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 5,
+      "seed": 7,
+      "silhouette": 0.083745,
+      "inertia": 186.272797
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 5,
+      "seed": 42,
+      "silhouette": 0.066698,
+      "inertia": 186.830367
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 6,
+      "seed": 0,
+      "silhouette": 0.081898,
+      "inertia": 182.153679
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 6,
+      "seed": 1,
+      "silhouette": 0.085904,
+      "inertia": 183.165739
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 6,
+      "seed": 2,
+      "silhouette": 0.080436,
+      "inertia": 182.52843
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 6,
+      "seed": 7,
+      "silhouette": 0.096957,
+      "inertia": 183.460132
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 6,
+      "seed": 42,
+      "silhouette": 0.075593,
+      "inertia": 183.523084
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 7,
+      "seed": 0,
+      "silhouette": 0.082679,
+      "inertia": 181.308298
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 7,
+      "seed": 1,
+      "silhouette": 0.092205,
+      "inertia": 181.554518
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 7,
+      "seed": 2,
+      "silhouette": 0.071179,
+      "inertia": 181.182853
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 7,
+      "seed": 7,
+      "silhouette": 0.064418,
+      "inertia": 179.413915
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 7,
+      "seed": 42,
+      "silhouette": 0.09171,
+      "inertia": 179.000903
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 8,
+      "seed": 0,
+      "silhouette": 0.021261,
+      "inertia": 175.547187
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 8,
+      "seed": 1,
+      "silhouette": 0.070929,
+      "inertia": 177.403581
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 8,
+      "seed": 2,
+      "silhouette": 0.074595,
+      "inertia": 178.276774
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 8,
+      "seed": 7,
+      "silhouette": 0.056306,
+      "inertia": 177.25541
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 8,
+      "seed": 42,
+      "silhouette": 0.089513,
+      "inertia": 177.578029
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 2,
+      "seed": 0,
+      "silhouette": 0.265299,
+      "inertia": 3045.349116
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 2,
+      "seed": 1,
+      "silhouette": 0.261127,
+      "inertia": 3046.981562
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 2,
+      "seed": 2,
+      "silhouette": 0.263276,
+      "inertia": 3009.805714
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 2,
+      "seed": 7,
+      "silhouette": 0.260746,
+      "inertia": 3046.334471
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 2,
+      "seed": 42,
+      "silhouette": 0.261943,
+      "inertia": 3047.236842
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 3,
+      "seed": 0,
+      "silhouette": 0.209521,
+      "inertia": 2597.986279
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 3,
+      "seed": 1,
+      "silhouette": 0.214357,
+      "inertia": 2576.051403
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 3,
+      "seed": 2,
+      "silhouette": 0.214357,
+      "inertia": 2576.051403
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 3,
+      "seed": 7,
+      "silhouette": 0.210688,
+      "inertia": 2597.998146
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 3,
+      "seed": 42,
+      "silhouette": 0.144041,
+      "inertia": 2654.822237
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 4,
+      "seed": 0,
+      "silhouette": 0.202284,
+      "inertia": 2295.63669
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 4,
+      "seed": 1,
+      "silhouette": 0.202284,
+      "inertia": 2295.63669
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 4,
+      "seed": 2,
+      "silhouette": 0.206605,
+      "inertia": 2296.419249
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 4,
+      "seed": 7,
+      "silhouette": 0.205984,
+      "inertia": 2295.938877
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 4,
+      "seed": 42,
+      "silhouette": 0.205984,
+      "inertia": 2295.938877
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 5,
+      "seed": 0,
+      "silhouette": 0.11524,
+      "inertia": 2175.826155
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 5,
+      "seed": 1,
+      "silhouette": 0.11524,
+      "inertia": 2175.826155
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 5,
+      "seed": 2,
+      "silhouette": 0.131891,
+      "inertia": 2189.005376
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 5,
+      "seed": 7,
+      "silhouette": 0.208545,
+      "inertia": 2139.13487
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 5,
+      "seed": 42,
+      "silhouette": 0.208979,
+      "inertia": 2138.888881
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 6,
+      "seed": 0,
+      "silhouette": 0.087384,
+      "inertia": 2125.155629
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 6,
+      "seed": 1,
+      "silhouette": 0.136829,
+      "inertia": 2031.816474
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 6,
+      "seed": 2,
+      "silhouette": 0.091704,
+      "inertia": 2125.813681
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 6,
+      "seed": 7,
+      "silhouette": 0.131247,
+      "inertia": 2029.612393
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 6,
+      "seed": 42,
+      "silhouette": 0.104921,
+      "inertia": 2128.481619
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 7,
+      "seed": 0,
+      "silhouette": 0.11932,
+      "inertia": 2019.0066
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 7,
+      "seed": 1,
+      "silhouette": 0.11543,
+      "inertia": 1991.484946
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 7,
+      "seed": 2,
+      "silhouette": 0.091842,
+      "inertia": 2099.019579
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 7,
+      "seed": 7,
+      "silhouette": 0.108643,
+      "inertia": 1980.134907
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 7,
+      "seed": 42,
+      "silhouette": 0.10601,
+      "inertia": 1976.708016
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 8,
+      "seed": 0,
+      "silhouette": 0.10877,
+      "inertia": 1967.816835
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 8,
+      "seed": 1,
+      "silhouette": 0.100572,
+      "inertia": 1944.172589
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 8,
+      "seed": 2,
+      "silhouette": 0.071029,
+      "inertia": 2095.216179
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 8,
+      "seed": 7,
+      "silhouette": 0.102744,
+      "inertia": 1963.779205
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 8,
+      "seed": 42,
+      "silhouette": 0.090887,
+      "inertia": 1957.465078
+    }
+  ],
+  "summary": [
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 2,
+      "n_seeds": 5,
+      "mean_silhouette": 0.143307,
+      "std_silhouette": 7.4e-05,
+      "mean_inertia": 205.126385,
+      "std_inertia": 0.006396
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 3,
+      "n_seeds": 5,
+      "mean_silhouette": 0.096716,
+      "std_silhouette": 0.060475,
+      "mean_inertia": 196.86552,
+      "std_inertia": 2.76379
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 4,
+      "n_seeds": 5,
+      "mean_silhouette": 0.064624,
+      "std_silhouette": 0.037653,
+      "mean_inertia": 191.329823,
+      "std_inertia": 3.492743
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 5,
+      "n_seeds": 5,
+      "mean_silhouette": 0.065808,
+      "std_silhouette": 0.027738,
+      "mean_inertia": 185.12867,
+      "std_inertia": 1.404997
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 6,
+      "n_seeds": 5,
+      "mean_silhouette": 0.084158,
+      "std_silhouette": 0.00805,
+      "mean_inertia": 182.966213,
+      "std_inertia": 0.601194
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 7,
+      "n_seeds": 5,
+      "mean_silhouette": 0.080438,
+      "std_silhouette": 0.012379,
+      "mean_inertia": 180.492097,
+      "std_inertia": 1.189349
+    },
+    {
+      "feature": "row_L2",
+      "feature_label": "row L2",
+      "k": 8,
+      "n_seeds": 5,
+      "mean_silhouette": 0.062521,
+      "std_silhouette": 0.025914,
+      "mean_inertia": 177.212196,
+      "std_inertia": 1.009692
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 2,
+      "n_seeds": 5,
+      "mean_silhouette": 0.262478,
+      "std_silhouette": 0.001851,
+      "mean_inertia": 3039.141541,
+      "std_inertia": 16.41541
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 3,
+      "n_seeds": 5,
+      "mean_silhouette": 0.198593,
+      "std_silhouette": 0.030572,
+      "mean_inertia": 2600.581894,
+      "std_inertia": 32.244836
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 4,
+      "n_seeds": 5,
+      "mean_silhouette": 0.204628,
+      "std_silhouette": 0.002155,
+      "mean_inertia": 2295.914077,
+      "std_inertia": 0.32028
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 5,
+      "n_seeds": 5,
+      "mean_silhouette": 0.155979,
+      "std_silhouette": 0.048661,
+      "mean_inertia": 2163.736287,
+      "std_inertia": 23.202801
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 6,
+      "n_seeds": 5,
+      "mean_silhouette": 0.110417,
+      "std_silhouette": 0.022596,
+      "mean_inertia": 2088.175959,
+      "std_inertia": 52.475526
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 7,
+      "n_seeds": 5,
+      "mean_silhouette": 0.108249,
+      "std_silhouette": 0.010589,
+      "mean_inertia": 2013.27081,
+      "std_inertia": 50.732634
+    },
+    {
+      "feature": "raw_R",
+      "feature_label": "raw R",
+      "k": 8,
+      "n_seeds": 5,
+      "mean_silhouette": 0.0948,
+      "std_silhouette": 0.014764,
+      "mean_inertia": 1985.689977,
+      "std_inertia": 61.878628
+    }
+  ],
+  "taskbook_reference": {
+    "taskbook": {
+      "best_k": 2,
+      "silhouette": 0.2712,
+      "feature": "not specified",
+      "seed": "not specified",
+      "source": "课程实验任务书"
+    },
+    "repo_baseline": {
+      "best_k": 2,
+      "silhouette": 0.1432,
+      "feature": "current code uses row L2; value is reproduced by row_L2/k=2/seed=42",
+      "seed": "current train.py default seed=42; value is reproduced by this seed",
+      "source": "reports/cluster.json"
+    },
+    "same_k": true,
+    "same_feature_documented": false,
+    "same_seed_documented": false,
+    "taskbook_value_reproduced": false,
+    "taskbook_matching_runs": [],
+    "repo_baseline_reproduced": true,
+    "row_l2_k2_seed42_silhouette": 0.143228,
+    "closest_single_run_to_taskbook": {
+      "feature": "raw_R",
+      "k": 2,
+      "seed": 0,
+      "silhouette": 0.265299,
+      "difference": -0.005901,
+      "note": "diagnostic only; does not replace multi-seed mean"
+    },
+    "best_single_run": {
+      "feature": "raw_R",
+      "k": 2,
+      "seed": 0,
+      "silhouette": 0.265299,
+      "note": "single-seed maximum is not used as the final conclusion"
+    },
+    "best_k_by_feature": {
+      "row_L2": {
+        "k": 2,
+        "mean_silhouette": 0.143307,
+        "std_silhouette": 7.4e-05
+      },
+      "raw_R": {
+        "k": 2,
+        "mean_silhouette": 0.262478,
+        "std_silhouette": 0.001851
+      }
+    },
+    "tested_run_count": 70
+  },
+  "discussion": {
+    "feature_scale": "k=2 时 row L2 均值 0.143307，raw R 均值 0.262478，差 0.119171。当前代码使用 row L2；raw R 明显更高，说明特征尺度是 0.1432 与任务书 0.2712 差异的首要候选来源。但 raw R 仍未精确复现 0.2712，因此不能把差异全部归因于归一化。",
+    "seed_initialization": "row L2/k=2 的 seed=42 为 0.143228，接近 5-seed 均值 0.143307；最大 silhouette 为 0.265299（raw_R k=2 seed=0），最小为 -0.010843（row_L2 k=3 seed=1）。最大标准差出现在 row_L2 k=3，std=0.060475；因此不能只取某一种子的最高值。",
+    "k_grid": "本实验 k 网格含 k=7；当前 train.py 的网格不含 k=7。按均值选出的 k：row L2=2（0.143307），raw R=2（0.262478）。增加 k=7 没有改变最优 k=2，因此 k 网格本身不足以解释 k=2 的 0.1432/0.2712 差异。",
+    "implementation_version": "本实验使用第 13 个提交修复后的 cluster.kmeans（首轮不会提前终止）。当前固定代码在 row L2/k=2/seed=42 下复现 reports/cluster.json 的 0.1432；因此旧实现不是解释 0.1432 的必要原因。报告未运行或依赖旧实现。",
+    "taskbook_number": "任务书 0.2712 在 70 次运行中没有精确出现；最接近的单次运行是 raw_R k=2 seed=0，silhouette=0.265299。该值只作诊断，不作为最终结论。没有证据支持为了接近 0.2712 挑 seed 或改特征。",
+    "comparability": "任务书与当前仓库报告都只记录 k=2，但任务书未注明特征和 seed，reports/cluster.json 也未在文件内写特征和 seed。本实验能确认的是：row L2/k=2/seed=42 复现 0.1432；0.2712 不能在本实验 5 个 seed 中复现。不能声称两者来自同一特征、同一种子口径。"
+  },
+  "final_protocol": {
+    "feature": "row_L2",
+    "k": 2,
+    "aggregation": "mean over seeds [0,1,2,7,42] with sample standard deviation (ddof=1)",
+    "use_multiseed_mean": true,
+    "reason": "保留当前 train.py 的 row L2 特征与 k=2，因为该口径可由当前修复代码复现仓库基线 0.1432；raw R 的 silhouette 更高，但任务书未给出特征/种子口径且 0.2712 不能精确复现，不足以据此改动默认特征。任务书 0.2712 与仓库 0.1432 的差异首先指向特征归一化，同时也有任务书种子/实现版本未知的因素。后续报告建议采用 5-seed 均值及样本标准差，避免用单个 seed 最高值作结论；本提交只记录建议，不修改 ml/train.py。",
+    "keep_current_train_py_default": true,
+    "current_train_py_default": {
+      "feature": "row_L2",
+      "k_grid": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "seed": 42,
+      "seed_aggregation": "single seed"
+    },
+    "baseline_value": {
+      "feature": "row_L2",
+      "k": 2,
+      "seed": 42,
+      "silhouette": 0.143228
+    },
+    "taskbook_value_reproduced": false
+  },
+  "notes": [
+    "每次 k × 特征 × seed 都实际运行了 kmeans；没有复用或伪造某一项结果。",
+    "kmeans 参数固定为 iters=100、随机选 k 个不同样本初始化，未修改算法实现。",
+    "silhouette 使用 ml/cluster.py 的 Euclidean 距离实现；inertia 只在同一特征尺度内比较。",
+    "mean/std 按 5 个 seed 计算，std 为样本标准差 ddof=1。",
+    "本实验不画图，不做模型选择；报告不含时间戳。",
+    "数据、ml/、docs/ 和其他 reports/ 文件均未修改。"
+  ]
+}
