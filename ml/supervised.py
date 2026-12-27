@@ -26,21 +26,33 @@ class LogisticRegression:
     grad_reduction:
       mean   标准实现, 权重和偏置梯度都在样本维取平均 (默认)。
       legacy 复现修复前实现: 权重梯度不除 n, 偏置梯度却取平均。
+
+    record_history:
+      默认 False; 为 True 时每轮参数更新后把训练集平均交叉熵
+      加 0.5 * l2 * ||w||^2 的记录写入 loss_history_。
+
+    eval_fn:
+      fit(X, y, eval_fn=callable) 在每轮参数更新后调用
+      eval_fn(epoch, self), epoch 从 0 开始。
     """
 
-    def __init__(self, lr=0.5, epochs=400, l2=0.01, grad_reduction="mean"):
+    def __init__(self, lr=0.5, epochs=400, l2=0.01, grad_reduction="mean",
+                 record_history=False):
         if grad_reduction not in ("mean", "legacy"):
             raise ValueError("grad_reduction must be mean or legacy")
         self.lr, self.epochs, self.l2 = lr, epochs, l2
         self.grad_reduction = grad_reduction
+        self.record_history = record_history
+        self.loss_history_ = []
 
-    def fit(self, X, y):
+    def fit(self, X, y, eval_fn=None):
         self.n_cls_ = int(y.max()) + 1
         n, d = X.shape
         self.w_ = np.zeros((d, self.n_cls_))
         self.b_ = np.zeros(self.n_cls_)
+        self.loss_history_ = []
         Y = _onehot(y, self.n_cls_)
-        for _ in range(self.epochs):
+        for epoch in range(self.epochs):
             P = _softmax(X @ self.w_ + self.b_)
             err = P - Y
             if self.grad_reduction == "mean":
@@ -53,6 +65,15 @@ class LogisticRegression:
                 gb = err.mean(axis=0)
             self.w_ -= self.lr * gw
             self.b_ -= self.lr * gb
+            if self.record_history:
+                post_proba = _softmax(X @ self.w_ + self.b_)
+                ce = -np.log(
+                    np.clip(post_proba[np.arange(n), y], 1e-12, 1.0)
+                ).mean()
+                loss = ce + 0.5 * self.l2 * float((self.w_ ** 2).sum())
+                self.loss_history_.append(float(loss))
+            if eval_fn is not None:
+                eval_fn(epoch, self)
         return self
 
     def predict(self, X):

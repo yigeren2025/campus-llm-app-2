@@ -1,0 +1,115 @@
+{
+  "data": {
+    "file": "data/texts.csv",
+    "n_samples": 900,
+    "label_order": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "label_counts": {
+      "abuse": 170,
+      "ad": 190,
+      "normal": 400,
+      "privacy": 140
+    }
+  },
+  "feature": {
+    "name": "unigram",
+    "bigrams": false,
+    "n_features": 153,
+    "extractor": "ml/data.py:build_text_matrix"
+  },
+  "split": {
+    "method": "random 75/25 train/test",
+    "seed": 7,
+    "test_ratio": 0.25,
+    "n_train": 675,
+    "n_test": 225
+  },
+  "model": {
+    "class": "LogisticRegression",
+    "module": "ml/supervised.py",
+    "grad_reduction": "mean",
+    "record_history": true,
+    "eval_fn": "computes test mean CE and accuracy after each epoch update",
+    "loss": {
+      "train": "mean cross entropy on train + 0.5 * l2 * ||w||^2",
+      "test": "mean cross entropy on test, without L2",
+      "timing": "both use the same post-update weights in the same epoch"
+    }
+  },
+  "epochs": 200,
+  "configs": [
+    {
+      "config_id": "lr_0.05_l2_0.001",
+      "lr": 0.05,
+      "l2": 0.001,
+      "epochs": 200,
+      "final_epoch": 199,
+      "final_train_loss": 0.39336828,
+      "final_test_loss": 0.42718102,
+      "final_test_accuracy": 0.9111,
+      "finite": true
+    },
+    {
+      "config_id": "lr_0.5_l2_0.001",
+      "lr": 0.5,
+      "l2": 0.001,
+      "epochs": 200,
+      "final_epoch": 199,
+      "final_train_loss": 0.31316457,
+      "final_test_loss": 0.40728184,
+      "final_test_accuracy": 0.9111,
+      "finite": true
+    },
+    {
+      "config_id": "lr_0.5_l2_0.01",
+      "lr": 0.5,
+      "l2": 0.01,
+      "epochs": 200,
+      "final_epoch": 199,
+      "final_train_loss": 0.38299603,
+      "final_test_loss": 0.39493162,
+      "final_test_accuracy": 0.9111,
+      "finite": true
+    },
+    {
+      "config_id": "lr_0.5_l2_0.1",
+      "lr": 0.5,
+      "l2": 0.1,
+      "epochs": 200,
+      "final_epoch": 199,
+      "final_train_loss": 0.66268257,
+      "final_test_loss": 0.50414622,
+      "final_test_accuracy": 0.9111,
+      "finite": true
+    }
+  ],
+  "row_count": 800,
+  "all_configs_finite": true,
+  "source_command": "python scripts/exp_logreg_curve.py",
+  "outputs": {
+    "csv": "reports/experiments/logreg_curves.csv",
+    "json": "reports/experiments/logreg_curves.json",
+    "csv_columns": [
+      "config_id",
+      "lr",
+      "l2",
+      "epoch",
+      "train_loss",
+      "test_loss",
+      "test_accuracy"
+    ]
+  },
+  "notes": [
+    "CSV 为长表，每个 config × epoch 一行；epoch 从 0 开始，共 4 组配置、每组 200 轮，总计 800 行。",
+    "train_loss 来自 LogisticRegression.loss_history_，按训练集平均交叉熵加 0.5*l2*||w||^2 计算；test_loss 由 eval_fn 计算，只是测试集平均交叉熵。",
+    "train_loss 与 test_loss 都取自同一轮参数更新后的同一组权重；eval_fn 在模型更新权重后、且 loss_history_ 追加当前轮损失后调用。",
+    "梯度归约使用第 11 个提交的 mean 实现，不使用 legacy。",
+    "固定 seed=7、固定 75/25 划分、固定 unigram 特征；不调参、不画图。",
+    "若某组配置出现非有限数值，CSV 保留原始曲线，JSON 保留对应数值并标记 finite=false；不删除或修改配置。",
+    "报告不含时间戳；同一数据和代码重复运行应得到相同 CSV/JSON。"
+  ]
+}
