@@ -39,14 +39,32 @@ def train_test_split(rows, test_ratio=0.2, seed=42):
     return [rows[i] for i in idx[:cut]], [rows[i] for i in idx[cut:]]
 
 
-def build_text_matrix(texts):
-    """词袋 + 二元特征, 返回 X, y, vocab。"""
-    vocab = {w: i for i, w in enumerate(
-        sorted({c for t in texts for c in t["text"]}))}
+def build_text_matrix(texts, bigrams=False):
+    """字符词袋计数, 返回 X, y, vocab, labels。
+
+    默认 bigrams=False: 只使用单字符 unigram 计数, 与旧版输出完全一致。
+    bigrams=True: 在 unigram 基础上追加相邻两字符的 bigram 计数; 词表
+    先放排序后的单字符, 再放排序后的二元组, 便于对照特征形状。
+    文本为空时不会产生 bigram 特征。
+    """
+    unigrams = sorted({c for t in texts for c in t["text"]})
+    feature_names = list(unigrams)
+    if bigrams:
+        bigram_names = {
+            t["text"][j:j + 2]
+            for t in texts
+            for j in range(len(t["text"]) - 1)
+        }
+        feature_names.extend(sorted(bigram_names))
+    vocab = {name: i for i, name in enumerate(feature_names)}
     X = np.zeros((len(texts), len(vocab)), dtype=np.float32)
     for i, t in enumerate(texts):
-        for c in t["text"]:
+        text = t["text"]
+        for c in text:
             X[i, vocab[c]] += 1.0
+        if bigrams:
+            for j in range(len(text) - 1):
+                X[i, vocab[text[j:j + 2]]] += 1.0
     labels = sorted({t["label"] for t in texts})
     y = np.array([labels.index(t["label"]) for t in texts])
     return X, y, vocab, labels
