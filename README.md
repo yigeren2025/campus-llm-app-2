@@ -113,7 +113,7 @@ python scripts/gen_data.py --seed 20260101
 | D1 交互数据 | `data/interactions.csv` | 5290 条；320 用户 × 60 内容 | 用户与内容的点击/收藏日志，含 `is_noise` 标记，约 5% 为误点噪声。 |
 | D2 文本语料 | `data/texts.csv` | 900 条 | 四类标签 `normal` / `ad` / `abuse` / `privacy`，用于审核模型；约 8% 由第二标注组产生，带有标注噪声。 |
 | D3 社交关系 | `data/social.csv` | 971 条边 | 带权重无向关系（`src`、`dst`、`weight`），用于 SocialMF 等社交正则方法。 |
-| D4 情境特征 | `data/context.csv` | 5290 行，与 D1 逐行对齐 | 时段 `hour`、设备 `device` 和是否晚间；晚间字段名为 `is_weekend`，由 `hour >= 18` 计算，表示晚间而非自然周的周末。 |
+| D4 情境特征 | `data/context.csv` | 5290 行，与 D1 逐行对齐 | 时段 `hour`、设备 `device` 和是否晚间；晚间字段名为 `is_evening`，由 `hour >= 18` 计算。 |
 
 ## 5. 基线实验与报告
 
