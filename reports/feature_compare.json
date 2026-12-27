@@ -1,0 +1,174 @@
+{
+  "protocol": {
+    "source_command": "python scripts/exp_features.py",
+    "data_file": "data/texts.csv",
+    "n_samples": 900,
+    "label_order": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "label_counts": {
+      "abuse": 170,
+      "ad": 190,
+      "normal": 400,
+      "privacy": 140
+    },
+    "seed": 7,
+    "split": {
+      "method": "random 75/25 train/test, same indices for all configurations",
+      "test_ratio": 0.25,
+      "n_train": 675,
+      "n_test": 225,
+      "same_indices_for_all_configs": true
+    },
+    "feature_extractor": "ml/data.py:build_text_matrix",
+    "models": [
+      {
+        "name": "GaussianNB",
+        "params": {},
+        "params_text": "默认参数（无超参数）"
+      },
+      {
+        "name": "KNN k=5",
+        "params": {
+          "k": 5
+        },
+        "params_text": "k=5"
+      }
+    ],
+    "metric_definition": "Accuracy; Macro-F1 averaged over classes present in y_true, matching ml/train.py:metrics",
+    "timing": {
+      "scope": "fit and predict only; feature matrix construction excluded",
+      "warmup_runs": 1,
+      "repeats": 5,
+      "aggregation": "median",
+      "clock": "time.perf_counter"
+    }
+  },
+  "feature_summary": {
+    "unigram": {
+      "bigrams": false,
+      "description": "单字符 unigram",
+      "n_features": 153,
+      "nonzero_entries": 13353,
+      "total_entries": 137700,
+      "density": 0.097,
+      "zero_ratio": 0.903,
+      "average_nonzero_per_text": 14.8367
+    },
+    "unigram+bigram": {
+      "bigrams": true,
+      "description": "单字符 unigram + 相邻两字符 bigram",
+      "n_features": 453,
+      "nonzero_entries": 26433,
+      "total_entries": 407700,
+      "density": 0.0648,
+      "zero_ratio": 0.9352,
+      "average_nonzero_per_text": 29.37
+    },
+    "delta_features": 300,
+    "delta_features_percent": 196.08
+  },
+  "results": [
+    {
+      "model": "GaussianNB",
+      "model_params": {},
+      "feature": "unigram",
+      "n_features": 153,
+      "accuracy": 0.9111,
+      "macro_f1": 0.8999,
+      "train_time_s": 0.000208,
+      "predict_time_s": 0.000167
+    },
+    {
+      "model": "GaussianNB",
+      "model_params": {},
+      "feature": "unigram+bigram",
+      "n_features": 453,
+      "accuracy": 0.9111,
+      "macro_f1": 0.8999,
+      "train_time_s": 0.000637,
+      "predict_time_s": 0.001457
+    },
+    {
+      "model": "KNN k=5",
+      "model_params": {
+        "k": 5
+      },
+      "feature": "unigram",
+      "n_features": 153,
+      "accuracy": 0.9022,
+      "macro_f1": 0.8903,
+      "train_time_s": 1e-06,
+      "predict_time_s": 0.026627
+    },
+    {
+      "model": "KNN k=5",
+      "model_params": {
+        "k": 5
+      },
+      "feature": "unigram+bigram",
+      "n_features": 453,
+      "accuracy": 0.9022,
+      "macro_f1": 0.8903,
+      "train_time_s": 1e-06,
+      "predict_time_s": 0.170465
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "GaussianNB",
+      "reference_feature": "unigram",
+      "candidate_feature": "unigram+bigram",
+      "accuracy_delta": 0.0,
+      "macro_f1_delta": 0.0,
+      "train_time_delta_s": 0.000429,
+      "predict_time_delta_s": 0.00129,
+      "prediction_differences": 0,
+      "test_samples": 225,
+      "predictions_identical": true,
+      "metric_changed": false
+    },
+    {
+      "model": "KNN k=5",
+      "reference_feature": "unigram",
+      "candidate_feature": "unigram+bigram",
+      "accuracy_delta": 0.0,
+      "macro_f1_delta": 0.0,
+      "train_time_delta_s": 0.0,
+      "predict_time_delta_s": 0.143838,
+      "prediction_differences": 0,
+      "test_samples": 225,
+      "predictions_identical": true,
+      "metric_changed": false
+    }
+  ],
+  "finding": {
+    "feature_count_delta": 300,
+    "all_models_metric_identical": true,
+    "all_models_predictions_identical": true,
+    "statement": "在固定 seed=7 划分下，GaussianNB 与 KNN k=5 各自在 unigram 与 unigram+bigram 两种特征上的 Accuracy 和 Macro-F1 均相同；本划分下无差异。测试集预测完全一致。"
+  },
+  "timing_environment": {
+    "os": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.13.12",
+    "numpy": "2.5.5",
+    "cpu_count": 24
+  },
+  "notes": [
+    "所有指标来自固定的 seed=7 75/25 划分；两种特征、两个模型共用同一批 675 条训练样本和 225 条测试样本。",
+    "重复运行时，Accuracy 和 Macro-F1 等指标不变；耗时是预热 1 次后 5 次 fit/predict 的中位数，会随机器负载和环境变化。",
+    "计时只覆盖 fit 和 predict，不包含特征矩阵构建、模型构造或文件读取；计时环境写入 timing_environment。",
+    "bigrams=True 的配置是在 unigram 之后追加相邻两字符 bigram，因此它是 unigram+bigram，而不是只含 bigram。",
+    "模型参数固定为 GaussianNB 默认参数和 KNN(k=5)；本实验不调参。",
+    "预测比较使用相同测试样本和各自模型；prediction_differences 记录两个特征配置在 225 条测试样本上的预测差异数。",
+    "KNN.fit 仅保存训练集，训练耗时很小；耗时差异需要结合机器和测量噪声理解。",
+    "本实验只有一个固定划分，指标是否变化只代表这个划分，不能推广为普遍结论；本报告未用其他 seed 重试。",
+    "未修改 data/ 或 ml/；不新增依赖；报告不含时间戳。",
+    "复现命令：python scripts/exp_features.py。"
+  ]
+}

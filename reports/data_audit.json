@@ -1,0 +1,623 @@
+{
+  "overall_passed": true,
+  "summary": {
+    "checks_total": 34,
+    "checks_passed": 34,
+    "checks_failed": 0,
+    "files_readable": 6,
+    "row_counts": {
+      "users": 320,
+      "items": 60,
+      "interactions": 5290,
+      "texts": 900,
+      "social": 971,
+      "context": 5290
+    },
+    "text_label_counts": {
+      "normal": 400,
+      "ad": 190,
+      "abuse": 170,
+      "privacy": 140
+    },
+    "label_source_counts": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "group_b_ratio": {
+      "count": 76,
+      "total": 900,
+      "ratio": 0.0844,
+      "percent": "8.44%"
+    },
+    "is_noise_ratio": {
+      "count": 264,
+      "total": 5290,
+      "ratio": 0.0499,
+      "percent": "4.99%"
+    },
+    "context_evening": {
+      "count": 1333,
+      "total": 5290,
+      "ratio": 0.252,
+      "percent": "25.20%"
+    },
+    "social_edge_count": 971,
+    "social_weight": {
+      "min": 0.3,
+      "max": 0.999
+    }
+  },
+  "checks": [
+    {
+      "name": "files_readable",
+      "title": "六个 CSV 文件可读",
+      "category": "文件与规模",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "users.csv",
+        "items.csv",
+        "interactions.csv",
+        "texts.csv",
+        "social.csv",
+        "context.csv"
+      ],
+      "actual": {
+        "readable": [
+          "users.csv",
+          "items.csv",
+          "interactions.csv",
+          "texts.csv",
+          "social.csv",
+          "context.csv"
+        ],
+        "unreadable": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "row_counts",
+      "title": "六个数据集行数",
+      "category": "文件与规模",
+      "hard": true,
+      "passed": true,
+      "expected": {
+        "users": 320,
+        "items": 60,
+        "interactions": 5290,
+        "texts": 900,
+        "social": 971,
+        "context": 5290
+      },
+      "actual": {
+        "users": 320,
+        "items": 60,
+        "interactions": 5290,
+        "texts": 900,
+        "social": 971,
+        "context": 5290
+      },
+      "detail": ""
+    },
+    {
+      "name": "users_required_columns",
+      "title": "users.csv 必需列齐全",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "user_id",
+        "age",
+        "dept",
+        "device",
+        "group_id",
+        "signup_day"
+      ],
+      "actual": {
+        "present_columns": [
+          "user_id",
+          "age",
+          "dept",
+          "device",
+          "group_id",
+          "signup_day"
+        ],
+        "missing_columns": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "items_required_columns",
+      "title": "items.csv 必需列齐全",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "item_id",
+        "title",
+        "category",
+        "owner_id",
+        "created_ts"
+      ],
+      "actual": {
+        "present_columns": [
+          "item_id",
+          "title",
+          "category",
+          "owner_id",
+          "created_ts"
+        ],
+        "missing_columns": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "interactions_required_columns",
+      "title": "interactions.csv 必需列齐全",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "user_id",
+        "item_id",
+        "ts",
+        "hour",
+        "device",
+        "action",
+        "dwell_sec",
+        "is_noise"
+      ],
+      "actual": {
+        "present_columns": [
+          "user_id",
+          "item_id",
+          "ts",
+          "hour",
+          "device",
+          "action",
+          "dwell_sec",
+          "is_noise"
+        ],
+        "missing_columns": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "texts_required_columns",
+      "title": "texts.csv 必需列齐全",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "text_id",
+        "text",
+        "label",
+        "label_source"
+      ],
+      "actual": {
+        "present_columns": [
+          "text_id",
+          "text",
+          "label",
+          "label_source"
+        ],
+        "missing_columns": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "social_required_columns",
+      "title": "social.csv 必需列齐全",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "src",
+        "dst",
+        "weight"
+      ],
+      "actual": {
+        "present_columns": [
+          "src",
+          "dst",
+          "weight"
+        ],
+        "missing_columns": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_required_columns",
+      "title": "context.csv 必需列齐全",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "user_id",
+        "item_id",
+        "hour",
+        "device",
+        "is_evening"
+      ],
+      "actual": {
+        "present_columns": [
+          "user_id",
+          "item_id",
+          "hour",
+          "device",
+          "is_evening"
+        ],
+        "missing_columns": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "users_no_missing_values",
+      "title": "users.csv 必需列无空值",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "empty_cells": 0,
+        "missing_columns": [],
+        "by_column": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "items_no_missing_values",
+      "title": "items.csv 必需列无空值",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "empty_cells": 0,
+        "missing_columns": [],
+        "by_column": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "interactions_no_missing_values",
+      "title": "interactions.csv 必需列无空值",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "empty_cells": 0,
+        "missing_columns": [],
+        "by_column": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "texts_no_missing_values",
+      "title": "texts.csv 必需列无空值",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "empty_cells": 0,
+        "missing_columns": [],
+        "by_column": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "social_no_missing_values",
+      "title": "social.csv 必需列无空值",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "empty_cells": 0,
+        "missing_columns": [],
+        "by_column": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_no_missing_values",
+      "title": "context.csv 必需列无空值",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "empty_cells": 0,
+        "missing_columns": [],
+        "by_column": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "texts_labels_valid",
+      "title": "texts.label 取值合法",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "normal",
+        "ad",
+        "abuse",
+        "privacy"
+      ],
+      "actual": {
+        "invalid_rows": 0,
+        "invalid_values": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "texts_label_sources_valid",
+      "title": "texts.label_source 取值合法",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "groupA",
+        "groupB"
+      ],
+      "actual": {
+        "invalid_rows": 0,
+        "invalid_values": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "interactions_is_noise_valid",
+      "title": "interactions.is_noise 取值合法",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "0",
+        "1"
+      ],
+      "actual": {
+        "invalid_rows": 0,
+        "invalid_values": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_is_evening_valid",
+      "title": "context.is_evening 取值合法",
+      "category": "字段与缺失",
+      "hard": true,
+      "passed": true,
+      "expected": [
+        "0",
+        "1"
+      ],
+      "actual": {
+        "invalid_rows": 0,
+        "invalid_values": []
+      },
+      "detail": ""
+    },
+    {
+      "name": "users_user_id_unique",
+      "title": "users.user_id 唯一",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "duplicate_rows": 0,
+        "distinct_duplicate_keys": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "items_item_id_unique",
+      "title": "items.item_id 唯一",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "duplicate_rows": 0,
+        "distinct_duplicate_keys": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "texts_text_id_unique",
+      "title": "texts.text_id 唯一",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "duplicate_rows": 0,
+        "distinct_duplicate_keys": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "interactions_user_item_unique",
+      "title": "interactions (user_id, item_id) 不重复",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "duplicate_rows": 0,
+        "distinct_duplicate_keys": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_user_item_unique",
+      "title": "context (user_id, item_id) 不重复",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "duplicate_rows": 0,
+        "distinct_duplicate_keys": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "social_undirected_unique",
+      "title": "social 无向边不重复",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "duplicate_rows": 0,
+        "distinct_duplicate_keys": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "social_no_self_loops",
+      "title": "social 无自环",
+      "category": "主键与重复",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": 0,
+      "detail": ""
+    },
+    {
+      "name": "texts_label_distribution",
+      "title": "texts 四类标签分布",
+      "category": "标签分布",
+      "hard": true,
+      "passed": true,
+      "expected": {
+        "normal": 400,
+        "ad": 190,
+        "abuse": 170,
+        "privacy": 140
+      },
+      "actual": {
+        "normal": 400,
+        "ad": 190,
+        "abuse": 170,
+        "privacy": 140
+      },
+      "detail": ""
+    },
+    {
+      "name": "texts_group_b_ratio",
+      "title": "texts groupB 占比（第二标注组）",
+      "category": "标注噪声",
+      "hard": true,
+      "passed": true,
+      "expected": "约 8%（允许 6%—10%）",
+      "actual": {
+        "groupA": 824,
+        "groupB": 76,
+        "total": 900,
+        "ratio": 0.0844,
+        "percent": "8.44%"
+      },
+      "detail": ""
+    },
+    {
+      "name": "interactions_is_noise_ratio",
+      "title": "interactions.is_noise=1 占比",
+      "category": "误点噪声",
+      "hard": true,
+      "passed": true,
+      "expected": "约 5%（允许 4%—6%）",
+      "actual": {
+        "count": 264,
+        "total": 5290,
+        "ratio": 0.0499,
+        "percent": "4.99%"
+      },
+      "detail": ""
+    },
+    {
+      "name": "social_edge_count",
+      "title": "social 边数",
+      "category": "社交数据",
+      "hard": true,
+      "passed": true,
+      "expected": 971,
+      "actual": 971,
+      "detail": ""
+    },
+    {
+      "name": "social_endpoints_exist",
+      "title": "social 的 src/dst 均存在于 users",
+      "category": "社交数据",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "unknown_rows": 0,
+        "unknown_endpoint_count": 0
+      },
+      "detail": ""
+    },
+    {
+      "name": "social_weight_range",
+      "title": "social.weight 合法范围 0—1",
+      "category": "社交数据",
+      "hard": true,
+      "passed": true,
+      "expected": "weight 可解析且 0 <= weight <= 1",
+      "actual": {
+        "parsed": 971,
+        "invalid_numeric": 0,
+        "out_of_range": 0,
+        "min": 0.3,
+        "max": 0.999
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_row_count_matches_interactions",
+      "title": "context 与 interactions 行数相同",
+      "category": "情境对齐",
+      "hard": true,
+      "passed": true,
+      "expected": "len(context) == len(interactions)",
+      "actual": {
+        "interactions": 5290,
+        "context": 5290
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_row_alignment",
+      "title": "context 与 interactions 的 user_id/item_id/hour/device 逐行一致",
+      "category": "情境对齐",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "compared_rows": 5290,
+        "mismatched_rows": 0,
+        "first_mismatch": null
+      },
+      "detail": ""
+    },
+    {
+      "name": "context_evening_rule",
+      "title": "context.is_evening == (hour >= 18)",
+      "category": "情境对齐",
+      "hard": true,
+      "passed": true,
+      "expected": 0,
+      "actual": {
+        "violations": 0,
+        "first_violation": null
+      },
+      "detail": ""
+    }
+  ]
+}

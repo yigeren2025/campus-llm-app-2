@@ -1,0 +1,147 @@
+{
+  "summary": {
+    "source_file": "data/texts.csv",
+    "total_texts": 900,
+    "label_counts": {
+      "normal": 400,
+      "ad": 190,
+      "abuse": 170,
+      "privacy": 140
+    },
+    "groupA_count": 824,
+    "groupB_count": 76,
+    "groupB_ratio": 0.0844,
+    "groupB_percent": "8.44%",
+    "performance_ceiling_ratio": 0.9156,
+    "performance_ceiling_percent": "91.56%",
+    "cohen_kappa_computable": false
+  },
+  "group_counts": {
+    "groupA": 824,
+    "groupB": 76,
+    "total": 900,
+    "groupA_ratio": 0.9156,
+    "groupA_percent": "91.56%",
+    "groupB_ratio": 0.0844,
+    "groupB_percent": "8.44%"
+  },
+  "crosstab": {
+    "labels": [
+      "normal",
+      "ad",
+      "abuse",
+      "privacy"
+    ],
+    "sources": [
+      "groupA",
+      "groupB"
+    ],
+    "counts": {
+      "groupA": {
+        "normal": 369,
+        "ad": 173,
+        "abuse": 153,
+        "privacy": 129
+      },
+      "groupB": {
+        "normal": 31,
+        "ad": 17,
+        "abuse": 17,
+        "privacy": 11
+      }
+    },
+    "row_totals": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "column_totals": {
+      "normal": 400,
+      "ad": 190,
+      "abuse": 170,
+      "privacy": 140
+    },
+    "grand_total": 900,
+    "totals_verified": true
+  },
+  "noise_estimate": {
+    "definition": "label_source=groupB 是生成器按约 8% 注入的噪声子集：文本模板来自另一类别，label 仍保留原标签；它不是人工二次标注。",
+    "observed_groupB_count": 76,
+    "observed_groupB_ratio": 0.0844,
+    "observed_groupB_percent": "8.44%",
+    "design_ratio": 0.08,
+    "design_percent": "8.00%",
+    "injection_check": {
+      "sample_size": 900,
+      "nominal_count": 72.0,
+      "observed_count": 76,
+      "delta_count": 4.0,
+      "delta_percentage_points": 0.44,
+      "explanation": "生成器逐条以 8% 概率注入 groupB；72.00 是 900×8% 的名义数量，76 是本次抽样的实际数量，8.44% 是观测比例。不能把 76 说成 72，也不能把观测比例 8.44% 改写成设计比例 8%。"
+    },
+    "by_label": {
+      "normal": {
+        "label_total": 400,
+        "groupB_count": 31,
+        "groupB_ratio": 0.0775,
+        "groupB_percent": "7.75%"
+      },
+      "ad": {
+        "label_total": 190,
+        "groupB_count": 17,
+        "groupB_ratio": 0.0895,
+        "groupB_percent": "8.95%"
+      },
+      "abuse": {
+        "label_total": 170,
+        "groupB_count": 17,
+        "groupB_ratio": 0.1,
+        "groupB_percent": "10.00%"
+      },
+      "privacy": {
+        "label_total": 140,
+        "groupB_count": 11,
+        "groupB_ratio": 0.0786,
+        "groupB_percent": "7.86%"
+      }
+    }
+  },
+  "performance_ceiling": {
+    "kind": "construction_level_theoretical_upper_bound",
+    "consistent_labels": 824,
+    "conflicting_labels": 76,
+    "formula": "824 / 900",
+    "ratio": 0.9156,
+    "percent": "91.56%",
+    "assumption": "把 groupA 视为与文本一致的标签，把 groupB 视为与文本冲突的标签；理想分类器按文本真实语义预测，而不是记忆给定标签。",
+    "is_measured_model_accuracy": false
+  },
+  "annotation_agreement": {
+    "cohen_kappa": null,
+    "computable": false,
+    "reason": "每条 text_id 只有一个 label；数据中不存在同一文本的两次独立标注。groupB 是第二标注组诱导的噪声子集，不是另一份逐条标注，因此不能直接计算 Cohen's kappa 等需要成对标注的一致性指标。",
+    "alternative_reported": "本报告改为报告 groupB 注入比例、按标签拆分和构造层面的性能上限。"
+  },
+  "impact": {
+    "on_supervised_metrics": "若模型主要按文本语义学习，76 条标签冲突会压低准确率与 Macro-F1；噪声也可能使少数类 F1 下降，具体幅度需结合模型实验确认。",
+    "clean_subset": "groupA 824 条可用于估计干净子集的对照表现；但它只是当前数据的来源分组，不能替代独立测试集。",
+    "memorization_and_cleaning": "模型可能记住 76 条噪声标签，使训练集或全量评测指标偏高；若按 label_source 过滤后再报告，应说明这是使用了生成器来源信息，并同时给出全量结果。"
+  },
+  "limitations": [
+    "groupB 不是人工二次标注，而是生成器注入的噪声子集，不能把它当作两位标注者的独立标注。",
+    "每条 text_id 只有一个 label，无法计算 Cohen's kappa、Krippendorff's alpha 等要求成对标注的一致性系数。",
+    "设计的 8% 是逐条独立概率；76/900 是抽样观测，72.00 只是设计比例下的名义数量，不是必须精确命中的目标。",
+    "各标签的 groupB 数量只有 11—31 条，按类比例的抽样波动较大，不能过度解释类别间的噪声差异。",
+    "91.56% 是构造层面的理论上限，假设 groupA 标签一致、groupB 标签冲突且模型按文本真实语义预测；不是任何模型的实测值。",
+    "texts.csv 没有保存 groupB 文本对应的真实模板类别，只能依据生成逻辑和 label_source 认定其属于冲突噪声。",
+    "本报告未运行可选参考模型，未做模型选择或调参；所有结论均为统计分析和构造层面的推断。",
+    "数据全部为合成数据，结论只适用于当前生成器设计，不能直接外推到真实校园标注数据。"
+  ],
+  "notes": [
+    "所有统计由 scripts/exp_label_noise.py 从 data/texts.csv 的 label 与 label_source 直接汇总，没有手工填写计数。",
+    "报告不含时间戳、随机数或本机环境信息；重复运行时报告内容保持稳定。",
+    "8% 是 scripts/gen_data.py 中的设计参数；实际比例按实际 groupB 条数除以 900 计算。",
+    "性能上限按 groupA 条数除以总条数计算，即 824/900；百分比保留两位小数。",
+    "本分析不训练模型、不选择参数、不修改标签或删除样本，也没有计算任何未经数据支持的一致性系数。",
+    "复现命令：python scripts/exp_label_noise.py。"
+  ]
+}
