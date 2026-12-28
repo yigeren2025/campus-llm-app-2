@@ -74,13 +74,16 @@ class SocialMF:
 
     社交项对 P_i 的梯度是 2*alpha*sum_j W_ij*(P_i-P_j), 更新时必须减号。
     social_factor 是梯度中的系数 2 的显式开关, 默认 2.0。
+    normalize_social=True 时把社交差分除以 D_i+1e-9, 避免高社交度用户的
+    步长随邻居数线性放大; 它不改变 W、alpha、交互项或训练轮数。
     """
 
     def __init__(self, k=16, epochs=60, lr=0.01, lam=0.05, alpha=0.6, seed=42,
-                 social_factor=2.0):
+                 social_factor=2.0, normalize_social=False):
         self.k, self.epochs, self.lr = k, epochs, lr
         self.lam, self.alpha, self.seed = lam, alpha, seed
         self.social_factor = social_factor
+        self.normalize_social = normalize_social
 
     def fit(self, R, W):
         rng = np.random.default_rng(self.seed)
@@ -98,6 +101,8 @@ class SocialMF:
                 # 社交正则: 梯度下降取负号, 让关系紧密的用户向量彼此靠近
                 if D[i] > 0:
                     diff = (W[i][:, None] * (self.P_[i] - self.P_)).sum(axis=0)
+                    if self.normalize_social:
+                        diff = diff / (D[i] + 1e-9)
                     self.P_[i] -= self.lr * self.alpha * self.social_factor * diff
         return self
 

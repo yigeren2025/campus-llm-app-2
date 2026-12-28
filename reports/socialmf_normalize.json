@@ -1,0 +1,102 @@
+{
+  "protocol": {
+    "data": {
+      "directory": "data",
+      "n_users": 320,
+      "n_items": 60,
+      "n_interactions": 5290,
+      "n_social_edges": 971,
+      "matrix": "ml/data.py:build_matrix(interactions)",
+      "social_matrix": "ml/data.py:social_edges(social) -> symmetric W"
+    },
+    "split": {
+      "method": "per-user 8:2 holdout",
+      "seed": 42,
+      "test_ratio": 0.2,
+      "n_train_interactions": 4320,
+      "n_test_interactions": 970,
+      "same_Rtr_Rte_for_both_groups": true
+    },
+    "metrics": [
+      "p@10",
+      "r@10",
+      "cold_p@10",
+      "cold_users"
+    ],
+    "cold_start_definition": "训练集交互数 < 3",
+    "model": "SocialMF",
+    "source_command": "python scripts/exp_socialmf_norm.py",
+    "plotting": "none",
+    "tuning": "none"
+  },
+  "socialmf_params": {
+    "k": 16,
+    "epochs": 40,
+    "lr": 0.01,
+    "lam": 0.05,
+    "alpha": 0.6,
+    "seed": 42,
+    "social_factor": 2.0,
+    "normalize_social": "False / True（两组唯一差异）"
+  },
+  "normalize_social_false": {
+    "normalize_social": false,
+    "p@10": 0.1959,
+    "r@10": 0.6464,
+    "cold_p@10": 0.04,
+    "cold_users": 20
+  },
+  "normalize_social_true": {
+    "normalize_social": true,
+    "p@10": 0.1906,
+    "r@10": 0.6289,
+    "cold_p@10": 0.02,
+    "cold_users": 20
+  },
+  "delta": {
+    "definition": "normalize_social=True minus normalize_social=False",
+    "p@10": -0.0053,
+    "r@10": -0.0175,
+    "cold_p@10": -0.02,
+    "cold_users": 0
+  },
+  "baseline_check": {
+    "source": "reports/recommend.json",
+    "socialmf": {
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    "observed_false": {
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    "matches_unit15_recommend": true,
+    "checked_metrics": [
+      "p@10",
+      "r@10",
+      "cold_p@10",
+      "cold_users"
+    ]
+  },
+  "parameter_meaning": {
+    "normalize_social": "布尔开关；False 保持第 15 个提交的社交更新公式，True 时在社交差分上除以 D_i+1e-9。",
+    "D_i": "W.sum(axis=1)，用户 i 的加权社交度。",
+    "effect": "社交差分 sum_j W_ij(P_i-P_j) 再除 D_i 后步长更不受邻居数量线性放大；不是把 W 归一化为概率，不是修改 alpha，也不会改变交互项、正则项、初始化或训练轮数。",
+    "zero_degree": "D_i=0 时不更新社交项。"
+  },
+  "notes": [
+    "本固定划分和固定参数下，True 组相对 False 组：P@10 -0.0053，R@10 -0.0175，冷启动 P@10 -0.0200。",
+    "True 组的冷启动 P@10 低于 False 组；社交度归一化只改变社交步长，不补充冷启动用户的交互信息，因此不能单独解决冷启动。",
+    "两组使用同一 Rtr/Rte、W、模型参数和随机种子，唯一差异是 normalize_social。",
+    "False 组与第 15 个提交的 reports/recommend.json 中 socialmf 指标核对。",
+    "本结果只代表当前固定划分和固定参数，不调参、不画图，也不作为普遍结论。",
+    "默认仍为 normalize_social=False；本单元不改变默认训练配置。",
+    "报告不含时间戳。"
+  ],
+  "comparison": "本固定划分和固定参数下，True 组相对 False 组：P@10 -0.0053，R@10 -0.0175，冷启动 P@10 -0.0200。",
+  "cold_start_note": "True 组的冷启动 P@10 低于 False 组；社交度归一化只改变社交步长，不补充冷启动用户的交互信息，因此不能单独解决冷启动。"
+}
