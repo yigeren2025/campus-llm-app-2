@@ -1,0 +1,8 @@
+model,config_id,k,max_depth,mean_accuracy,mean_macro_f1,std_macro_f1,mean_sec,mean_abuse_f1,mean_ad_f1,mean_normal_f1,mean_privacy_f1,rank_within_model,selected
+KNN,knn_k_5,5,,0.9153,0.9098,0.01273,0.057644,0.8775,0.8938,0.9363,0.9316,1,True
+KNN,knn_k_9,9,,0.9153,0.9098,0.01273,0.05851,0.8775,0.8938,0.9363,0.9316,2,False
+KNN,knn_k_3,3,,0.9111,0.9047,0.014788,0.057098,0.8735,0.887,0.9349,0.9234,3,False
+DecisionTree,tree_depth_10,,10,0.9167,0.9098,0.017552,1.444489,0.8817,0.8965,0.9408,0.9203,1,True
+DecisionTree,tree_depth_6,,6,0.9014,0.8893,0.035663,0.830181,0.8623,0.8651,0.9408,0.889,2,False
+DecisionTree,tree_depth_3,,3,0.6694,0.5749,0.005266,0.230799,0.774,0.0,0.7298,0.7958,3,False
+GaussianNB,nb_baseline,,,0.9208,0.9152,0.013852,0.002527,0.8857,0.9012,0.9423,0.9316,1,True
