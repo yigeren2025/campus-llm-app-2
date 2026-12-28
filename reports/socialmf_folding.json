@@ -1,0 +1,124 @@
+{
+  "protocol": {
+    "data": {
+      "directory": "data",
+      "n_users": 320,
+      "n_items": 60,
+      "n_interactions": 5290,
+      "n_social_edges": 971,
+      "matrix": "ml/data.py:build_matrix(interactions)",
+      "social_matrix": "ml/data.py:social_edges(social) -> symmetric W"
+    },
+    "split": {
+      "method": "per-user 8:2 holdout",
+      "seed": 42,
+      "test_ratio": 0.2,
+      "n_train_interactions": 4320,
+      "n_test_interactions": 970,
+      "same_Rtr_Rte_for_both_groups": true
+    },
+    "cold_start_definition": "训练集交互数 < 3",
+    "warm_definition": "训练集交互数 >= 3",
+    "metrics": [
+      "p@10",
+      "r@10",
+      "warm_p@10",
+      "warm_r@10",
+      "cold_p@10",
+      "cold_r@10",
+      "warm_users",
+      "cold_users"
+    ],
+    "model": "SocialMF",
+    "source_command": "python scripts/exp_socialmf_folding.py",
+    "plotting": "none",
+    "tuning": "none"
+  },
+  "socialmf_params": {
+    "k": 16,
+    "epochs": 40,
+    "lr": 0.01,
+    "lam": 0.05,
+    "alpha": 0.6,
+    "seed": 42,
+    "social_factor": 2.0,
+    "normalize_social": false,
+    "folding_in": "False / True（两组唯一差异）",
+    "cold_min_inter": 3
+  },
+  "folding_in_false": {
+    "folding_in": false,
+    "p@10": 0.1959,
+    "r@10": 0.6464,
+    "warm_p@10": 0.2063,
+    "warm_r@10": 0.6495,
+    "cold_p@10": 0.04,
+    "cold_r@10": 0.4706,
+    "warm_users": 300,
+    "cold_users": 20
+  },
+  "folding_in_true": {
+    "folding_in": true,
+    "p@10": 0.1956,
+    "r@10": 0.6454,
+    "warm_p@10": 0.2063,
+    "warm_r@10": 0.6495,
+    "cold_p@10": 0.035,
+    "cold_r@10": 0.4118,
+    "warm_users": 300,
+    "cold_users": 20
+  },
+  "delta": {
+    "definition": "folding_in=True minus folding_in=False",
+    "p@10": -0.0003,
+    "r@10": -0.001,
+    "warm_p@10": 0.0,
+    "warm_r@10": 0.0,
+    "cold_p@10": -0.005,
+    "cold_r@10": -0.0588,
+    "cold_users": 0
+  },
+  "baseline_check": {
+    "source": "reports/recommend.json",
+    "socialmf": {
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    "observed_false": {
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "warm_p@10": 0.2063,
+      "warm_r@10": 0.6495,
+      "cold_p@10": 0.04,
+      "cold_r@10": 0.4706,
+      "warm_users": 300,
+      "cold_users": 20
+    },
+    "matches_unit15_recommend": true,
+    "checked_metrics": [
+      "p@10",
+      "r@10",
+      "cold_p@10",
+      "cold_users"
+    ]
+  },
+  "parameter_meaning": {
+    "folding_in": "训练结束后，对训练集交互数 < cold_min_inter 的用户，用其社交邻居最终隐向量的加权平均替换 P_i。",
+    "cold_min_inter": "冷启动判定阈值，默认 3；只看训练集 Rtr 的交互数。",
+    "neighbor_average": "P_i = sum_j W_ij P_j / (D_i + 1e-9)，D_i=W.sum(axis=1)。",
+    "scope": "只影响冷启动用户的最终 P_i；普通用户、Q、交互项和训练轮数不变。"
+  },
+  "notes": [
+    "本固定划分和固定参数下，folding_in=True 相对 False：整体 P@10 -0.0003，整体 R@10 -0.0010，普通用户 P@10 +0.0000，冷启动 P@10 -0.0050。",
+    "冷启动用户由训练集交互数 < 3 判定；folding-in 只改这些用户的最终 P_i，不改变交互项、社交正则、初始化或训练轮数。训练集交互少的用户仍可能存在互动信息不足的问题，folding-in 只是用邻居向量补充，不等价于增加交互数据。",
+    "两组使用同一 Rtr/Rte、W、模型参数和随机种子，唯一差异是 folding_in。",
+    "False 组与第 15 个提交的 reports/recommend.json 中 socialmf 指标核对。",
+    "本结果只代表当前固定划分和固定参数，不调参、不画图，也不作为普遍结论。",
+    "默认仍为 folding_in=False；本单元不改变默认训练配置。",
+    "报告不含时间戳。"
+  ],
+  "comparison": "本固定划分和固定参数下，folding_in=True 相对 False：整体 P@10 -0.0003，整体 R@10 -0.0010，普通用户 P@10 +0.0000，冷启动 P@10 -0.0050。",
+  "cold_start_note": "冷启动用户由训练集交互数 < 3 判定；folding-in 只改这些用户的最终 P_i，不改变交互项、社交正则、初始化或训练轮数。训练集交互少的用户仍可能存在互动信息不足的问题，folding-in 只是用邻居向量补充，不等价于增加交互数据。"
+}
