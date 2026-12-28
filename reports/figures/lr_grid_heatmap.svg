@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="480" viewBox="0 0 780 480">
+<rect width="780" height="480" fill="#ffffff"/>
+<text x="390.0" y="30" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="17" font-weight="600" fill="#111827">LR 5 折验证 mean Macro-F1（holdout seed=2026，CV seed=42）</text>
+<text x="420.0" y="462" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="13" fill="#374151">l2</text>
+<text x="20" y="249.0" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="13" fill="#374151" transform="rotate(-90 20 249.0)">lr</text>
+<text x="74" y="127.75" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">lr=0.05</text>
+<text x="74" y="211.25" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">lr=0.1</text>
+<text x="74" y="294.75" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">lr=0.2</text>
+<text x="74" y="378.25" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">lr=0.5</text>
+<rect x="86.00" y="82.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="141.67" y="127.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="197.33" y="82.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="253.00" y="127.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="308.67" y="82.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="364.33" y="127.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="420.00" y="82.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="475.67" y="127.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="531.33" y="82.00" width="111.33" height="83.50" fill="#5e72ab" stroke="#ffffff" stroke-width="1.5"/>
+<text x="587.00" y="127.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.759</text>
+<rect x="642.67" y="82.00" width="111.33" height="83.50" fill="#f4f6fa" stroke="#ffffff" stroke-width="1.5"/>
+<text x="698.33" y="127.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#111827">0.392</text>
+<rect x="86.00" y="165.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="141.67" y="211.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="197.33" y="165.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="253.00" y="211.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="308.67" y="165.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="364.33" y="211.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="420.00" y="165.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="475.67" y="211.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="531.33" y="165.50" width="111.33" height="83.50" fill="#5f73ac" stroke="#ffffff" stroke-width="1.5"/>
+<text x="587.00" y="211.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.755</text>
+<rect x="642.67" y="165.50" width="111.33" height="83.50" fill="#f8fafc" stroke="#ffffff" stroke-width="1.5"/>
+<text x="698.33" y="211.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#111827">0.384</text>
+<rect x="86.00" y="249.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="141.67" y="294.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="197.33" y="249.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="253.00" y="294.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="308.67" y="249.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="364.33" y="294.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="420.00" y="249.00" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="475.67" y="294.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="531.33" y="249.00" width="111.33" height="83.50" fill="#6175ad" stroke="#ffffff" stroke-width="1.5"/>
+<text x="587.00" y="294.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.751</text>
+<rect x="642.67" y="249.00" width="111.33" height="83.50" fill="#f6f9fb" stroke="#ffffff" stroke-width="1.5"/>
+<text x="698.33" y="294.75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#111827">0.386</text>
+<rect x="86.00" y="332.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="141.67" y="378.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="197.33" y="332.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="253.00" y="378.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="308.67" y="332.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="364.33" y="378.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="420.00" y="332.50" width="111.33" height="83.50" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="475.67" y="378.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.915</text>
+<rect x="531.33" y="332.50" width="111.33" height="83.50" fill="#6175ad" stroke="#ffffff" stroke-width="1.5"/>
+<text x="587.00" y="378.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#ffffff">0.751</text>
+<rect x="642.67" y="332.50" width="111.33" height="83.50" fill="#f6f9fb" stroke="#ffffff" stroke-width="1.5"/>
+<text x="698.33" y="378.25" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#111827">0.386</text>
+<text x="141.67" y="436" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">l2=0</text>
+<text x="253.00" y="436" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">l2=0.001</text>
+<text x="364.33" y="436" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">l2=0.01</text>
+<text x="475.67" y="436" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">l2=0.1</text>
+<text x="587.00" y="436" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">l2=0.5</text>
+<text x="698.33" y="436" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">l2=1</text>
+</svg>

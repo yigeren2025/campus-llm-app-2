@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="440" viewBox="0 0 780 440">
+<rect width="780" height="440" fill="#ffffff"/>
+<text x="390.0" y="28" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="17" font-weight="600" fill="#111827">决策树 max_depth 与 5 折验证 mean Macro-F1（holdout seed=2026，CV seed=42）</text>
+<text x="414.0" y="422" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="13" fill="#374151">max_depth</text>
+<text x="18" y="226.0" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="13" fill="#374151" transform="rotate(-90 18 226.0)">5 折验证 mean Macro-F1</text>
+<line x1="78" y1="356.92" x2="750" y2="356.92" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="360.92" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">0.600</text>
+<line x1="78" y1="264.95" x2="750" y2="264.95" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="268.95" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">0.700</text>
+<line x1="78" y1="172.98" x2="750" y2="172.98" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="176.98" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">0.800</text>
+<line x1="78" y1="81.01" x2="750" y2="81.01" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="85.01" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">0.900</text>
+<line x1="78.00" y1="380" x2="78.00" y2="385" stroke="#6b7280" stroke-width="1"/>
+<text x="78.00" y="401" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">3</text>
+<line x1="366.00" y1="380" x2="366.00" y2="385" stroke="#6b7280" stroke-width="1"/>
+<text x="366.00" y="401" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">6</text>
+<line x1="750.00" y1="380" x2="750.00" y2="385" stroke="#6b7280" stroke-width="1"/>
+<text x="750.00" y="401" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#4b5563">10</text>
+<line x1="78" y1="380" x2="750" y2="380" stroke="#374151" stroke-width="1.2"/>
+<line x1="78" y1="72" x2="78" y2="380" stroke="#374151" stroke-width="1.2"/>
+<line x1="78" y1="48" x2="102" y2="48" stroke="#2563eb" stroke-width="3"/>
+<text x="109" y="52" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="12" fill="#374151">DecisionTree（max_depth）</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="78.00,380.00 366.00,90.85 750.00,72.00"/>
+<circle cx="78.00" cy="380.00" r="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<circle cx="366.00" cy="90.85" r="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<circle cx="750.00" cy="72.00" r="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+</svg>
