@@ -35,6 +35,7 @@ if str(ML_DIR) not in sys.path:
     sys.path.insert(0, str(ML_DIR))
 
 import data as data_module  # noqa: E402
+import metrics as metrics_module  # noqa: E402
 import supervised as model_module  # noqa: E402
 
 REQUIRED_COLUMNS = ("text", "label")
@@ -94,17 +95,11 @@ def read_texts(path: Path) -> list[dict[str, str | None]]:
 
 
 def evaluate(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
-    """与 ml/train.py:metrics 一致的 Accuracy 和 Macro-F1。"""
-    accuracy = float((y_true == y_pred).mean())
-    f1s: list[float] = []
-    for cls in sorted({int(value) for value in y_true.tolist()}):
-        tp = int(((y_true == cls) & (y_pred == cls)).sum())
-        fp = int(((y_true != cls) & (y_pred == cls)).sum())
-        fn = int(((y_true == cls) & (y_pred != cls)).sum())
-        f1s.append(2 * tp / (2 * tp + fp + fn) if tp else 0.0)
+    """使用 ml/metrics.py 的统一实现，返回本报告需要的 Accuracy 和 Macro-F1。"""
+    mt = metrics_module.classification_metrics(y_true, y_pred)
     return {
-        "accuracy": round(accuracy, 4),
-        "macro_f1": round(float(np.mean(f1s)), 4),
+        "accuracy": mt["accuracy"],
+        "macro_f1": mt["macro_f1"],
     }
 
 
@@ -363,8 +358,8 @@ def make_report(
                 for model in MODEL_SPECS
             ],
             "metric_definition": (
-                "Accuracy; Macro-F1 averaged over classes present in y_true, "
-                "matching ml/train.py:metrics"
+                "Accuracy; Macro-F1 averaged over classes present in y_true or y_pred, "
+                "matching ml/metrics.py:classification_metrics"
             ),
             "timing": {
                 "scope": "fit and predict only; feature matrix construction excluded",

@@ -15,6 +15,7 @@ import numpy as np
 import cluster
 import data as D
 import llm_client
+import metrics as MT
 import recommend as RC
 import supervised as SV
 
@@ -33,17 +34,6 @@ def _md(name, lines):
         f.write("\n".join(lines) + "\n")
 
 
-def metrics(y, p):
-    acc = float((y == p).mean())
-    f1s = []
-    for c in set(y):
-        tp = int(((y == c) & (p == c)).sum())
-        fp = int(((y != c) & (p == c)).sum())
-        fn = int(((y == c) & (p != c)).sum())
-        f1s.append(2 * tp / (2 * tp + fp + fn) if tp else 0.0)
-    return {"accuracy": round(acc, 4), "macro_f1": round(float(np.mean(f1s)), 4)}
-
-
 def run_supervised(d):
     X, y, vocab, labels = D.build_text_matrix(d["texts"])
     tr, te = D.train_test_split(list(range(len(y))), 0.25, seed=7)
@@ -58,7 +48,7 @@ def run_supervised(d):
             kw = dict(zip(keys, combo))
             t0 = time.time()
             m = SV.MODELS[name](**kw).fit(Xtr, ytr)
-            mt = metrics(yte, m.predict(Xte))
+            mt = MT.classification_metrics(yte, m.predict(Xte))
             rows.append({"model": name, **kw, **mt, "sec": round(time.time() - t0, 2)})
     rows.sort(key=lambda r: -r["macro_f1"])
     _dump("supervised", {"labels": labels, "n_train": len(tr), "n_test": len(te),
@@ -67,7 +57,7 @@ def run_supervised(d):
                        f"训练 {len(tr)} 条 / 测试 {len(te)} 条, 标签 {labels}", "",
                        "| 模型 | 参数 | Accuracy | Macro-F1 | 耗时(s) |",
                        "|---|---|---|---|---|"] +
-                      [f"| {r['model']} | {({k: v for k, v in r.items() if k not in ('model','accuracy','macro_f1','sec')})} "
+                      [f"| {r['model']} | {({k: v for k, v in r.items() if k not in ('model','accuracy','macro_f1','per_class_f1','sec')})} "
                        f"| {r['accuracy']} | {r['macro_f1']} | {r['sec']} |" for r in rows])
     return rows
 
@@ -146,7 +136,7 @@ def run_llm(d):
     preds = [cli.moderate(t["text"]) for t in texts]
     y = np.array([t["label"] for t in texts])
     p = np.array([r["label"] for r in preds])
-    mt = metrics(y, p)
+    mt = MT.classification_metrics(y, p)
     ev_ok = sum(1 for t, r in zip(texts, preds)
                 if r["evidence"] and r["evidence"] in t["text"])
     out = {"backend": cli.backend, "model": cli.model, **mt,
