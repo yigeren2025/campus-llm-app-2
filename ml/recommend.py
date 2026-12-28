@@ -71,17 +71,31 @@ class SocialMF:
     目标: min ||R - P Q^T||^2 + lam*(||P||^2+||Q||^2)
            + alpha * sum_ij W_ij * ||P_i - P_j||^2
     其中 W 为社交关系矩阵, alpha 控制社交正则强度。
+
+    社交项对 P_i 的梯度是 2*alpha*sum_j W_ij*(P_i-P_j), 更新时必须减号。
+    social_factor 是梯度中的系数 2 的显式开关, 默认 2.0。
+    normalize_social=True 时把社交差分除以 D_i+1e-9, 避免高社交度用户的
+    步长随邻居数线性放大; 它不改变 W、alpha、交互项或训练轮数。
+    folding_in=True 时, 训练结束后用训练集交互数 < cold_min_inter 判定冷启动
+    用户, 并用其社交邻居最终隐向量的加权平均初始化这些用户。
     """
 
-    def __init__(self, k=16, epochs=60, lr=0.01, lam=0.05, alpha=0.6, seed=42):
+    def __init__(self, k=16, epochs=60, lr=0.01, lam=0.05, alpha=0.6, seed=42,
+                 social_factor=2.0, normalize_social=False,
+                 folding_in=False, cold_min_inter=3):
         self.k, self.epochs, self.lr = k, epochs, lr
         self.lam, self.alpha, self.seed = lam, alpha, seed
+        self.social_factor = social_factor
+        self.normalize_social = normalize_social
+        self.folding_in = folding_in
+        self.cold_min_inter = cold_min_inter
 
     def fit(self, R, W):
         rng = np.random.default_rng(self.seed)
         n, m = R.shape
         self.P_ = rng.normal(0, 0.1, (n, self.k))
         self.Q_ = rng.normal(0, 0.1, (m, self.k))
+        self.train_interactions_ = (R > 0).sum(axis=1)
         D = W.sum(axis=1)
         for _ in range(self.epochs):
             for i in range(n):
@@ -90,11 +104,23 @@ class SocialMF:
                     err = R[i, j] - self.P_[i] @ self.Q_[j]
                     self.P_[i] += self.lr * (err * self.Q_[j] - self.lam * self.P_[i])
                     self.Q_[j] += self.lr * (err * self.P_[i] - self.lam * self.Q_[j])
-                # 社交正则: 让关系紧密的用户向量彼此靠近
+                # 社交正则: 梯度下降取负号, 让关系紧密的用户向量彼此靠近
                 if D[i] > 0:
                     diff = (W[i][:, None] * (self.P_[i] - self.P_)).sum(axis=0)
-                    self.P_[i] += self.lr * self.alpha * diff
+                    if self.normalize_social:
+                        diff = diff / (D[i] + 1e-9)
+                    self.P_[i] -= self.lr * self.alpha * self.social_factor * diff
+        if self.folding_in:
+            self._fold_in_cold_users(W, D)
         return self
+
+    def _fold_in_cold_users(self, W, D):
+        """只用训练集交互判断冷启动，再用社交邻居的最终向量做 weighted average。"""
+        cold = np.where(self.train_interactions_ < self.cold_min_inter)[0]
+        for i in cold:
+            if D[i] > 0:
+                self.P_[i] = (W[i][:, None] * self.P_).sum(axis=0) / (D[i] + 1e-9)
+        return self.P_
 
     def score(self, R):
         return self.P_ @ self.Q_.T
