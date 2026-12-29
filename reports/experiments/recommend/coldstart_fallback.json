@@ -1,0 +1,343 @@
+{
+  "protocol": {
+    "data": {
+      "directory": "data",
+      "n_users": 320,
+      "n_items": 60,
+      "n_interactions": 5290,
+      "n_social_edges": 971,
+      "matrix": "ml/data.py:build_matrix(interactions)",
+      "social_matrix": "symmetric W from ml/data.py:social_edges"
+    },
+    "split": {
+      "method": "per-user 8:2 holdout",
+      "test_ratio": 0.2,
+      "seed": 42,
+      "n_train_interactions": 4320,
+      "n_test_interactions": 970,
+      "observed_test_fraction": 0.1834,
+      "users_with_test": 317,
+      "users_without_test": 3
+    },
+    "candidate_set": {
+      "definition": "items with Rtr[i, j] == 0 (exclude training interactions)",
+      "topk": 10,
+      "total_candidates": 14880,
+      "min_candidates_per_user": 12,
+      "max_candidates_per_user": 60,
+      "mean_candidates_per_user": 46.5,
+      "zero_candidate_users": 0,
+      "all_test_positives_in_candidates": true
+    },
+    "cold_start": {
+      "definition": "training interactions < 3",
+      "cold_users": 20,
+      "warm_users": 300
+    },
+    "checks": {
+      "train_test_disjoint": true,
+      "train_plus_test_equals_R": true,
+      "all_test_positives_in_candidates": true,
+      "candidate_definition_uses_only_train": true,
+      "test_used_in_candidate_generation": false,
+      "test_used_in_model_training": false
+    },
+    "notes": [
+      "Rtr 与 Rte 不重叠，Rtr + Rte = R。",
+      "候选池只排除训练交互，不使用测试集。",
+      "测试交互只作为留出目标，不参与训练或候选生成；970 条测试交互全部在候选池中。",
+      "冷启动阈值只看训练集交互数：<3 为冷启动。",
+      "协议固定 seed=42；重复运行结果一致，不写时间戳。"
+    ],
+    "cold_start_definition": "training interactions < 3",
+    "topk": 10,
+    "fit_only_on": "Rtr",
+    "test_used_for_training": false,
+    "source_command": "python scripts/exp_coldstart_fallback.py"
+  },
+  "base_configs": {
+    "default": {
+      "k": 16,
+      "epochs": 40,
+      "lr": 0.01,
+      "lam": 0.05,
+      "alpha": 0.6,
+      "seed": 42,
+      "social_factor": 2.0,
+      "normalize_social": false,
+      "folding_in": false
+    },
+    "search_best_cold": {
+      "k": 32,
+      "epochs": 40,
+      "lr": 0.01,
+      "lam": 0.05,
+      "alpha": 0.3,
+      "seed": 42,
+      "social_factor": 2.0,
+      "normalize_social": false,
+      "folding_in": false
+    },
+    "search_source": "reports/experiments/recommend/socialmf_search.json:best_by_cold"
+  },
+  "strategies": {
+    "folding_in": "第 17 个提交的实现：冷启动用户 P_i 替换为邻居最终 P 的加权平均",
+    "neighbor_score": "冷启动用户在分数层取社交邻居预测分的加权平均",
+    "popularity_fallback": "冷启动用户完全改用训练集热门度排名",
+    "hybrid_popularity": "冷启动用户分数：SocialMF 与热门度各按行 z-score 后按 beta 混合",
+    "hybrid_itemknn": "冷启动用户分数：SocialMF 与 ItemKNN 各按行 z-score 后按 beta 混合"
+  },
+  "betas": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "records": [
+    {
+      "base": "default",
+      "strategy": "base",
+      "beta": null,
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "folding_in",
+      "beta": null,
+      "p@10": 0.1956,
+      "r@10": 0.6454,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "neighbor_score",
+      "beta": null,
+      "p@10": 0.1956,
+      "r@10": 0.6454,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "popularity_fallback",
+      "beta": 1.0,
+      "p@10": 0.1953,
+      "r@10": 0.6443,
+      "cold_p@10": 0.03,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_popularity",
+      "beta": 0.25,
+      "p@10": 0.1956,
+      "r@10": 0.6454,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_itemknn",
+      "beta": 0.25,
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_popularity",
+      "beta": 0.5,
+      "p@10": 0.1953,
+      "r@10": 0.6443,
+      "cold_p@10": 0.03,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_itemknn",
+      "beta": 0.5,
+      "p@10": 0.1963,
+      "r@10": 0.6474,
+      "cold_p@10": 0.045,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_popularity",
+      "beta": 0.75,
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_itemknn",
+      "beta": 0.75,
+      "p@10": 0.1963,
+      "r@10": 0.6474,
+      "cold_p@10": 0.045,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_popularity",
+      "beta": 1.0,
+      "p@10": 0.1953,
+      "r@10": 0.6443,
+      "cold_p@10": 0.03,
+      "cold_users": 20
+    },
+    {
+      "base": "default",
+      "strategy": "hybrid_itemknn",
+      "beta": 1.0,
+      "p@10": 0.1963,
+      "r@10": 0.6474,
+      "cold_p@10": 0.045,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "base",
+      "beta": null,
+      "p@10": 0.2016,
+      "r@10": 0.6649,
+      "cold_p@10": 0.045,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "folding_in",
+      "beta": null,
+      "p@10": 0.2009,
+      "r@10": 0.6629,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "neighbor_score",
+      "beta": null,
+      "p@10": 0.2009,
+      "r@10": 0.6629,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "popularity_fallback",
+      "beta": 1.0,
+      "p@10": 0.2006,
+      "r@10": 0.6619,
+      "cold_p@10": 0.03,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_popularity",
+      "beta": 0.25,
+      "p@10": 0.2006,
+      "r@10": 0.6619,
+      "cold_p@10": 0.03,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_itemknn",
+      "beta": 0.25,
+      "p@10": 0.2013,
+      "r@10": 0.6639,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_popularity",
+      "beta": 0.5,
+      "p@10": 0.2009,
+      "r@10": 0.6629,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_itemknn",
+      "beta": 0.5,
+      "p@10": 0.2016,
+      "r@10": 0.6649,
+      "cold_p@10": 0.045,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_popularity",
+      "beta": 0.75,
+      "p@10": 0.2009,
+      "r@10": 0.6629,
+      "cold_p@10": 0.035,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_itemknn",
+      "beta": 0.75,
+      "p@10": 0.2019,
+      "r@10": 0.666,
+      "cold_p@10": 0.05,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_popularity",
+      "beta": 1.0,
+      "p@10": 0.2006,
+      "r@10": 0.6619,
+      "cold_p@10": 0.03,
+      "cold_users": 20
+    },
+    {
+      "base": "search_best_cold",
+      "strategy": "hybrid_itemknn",
+      "beta": 1.0,
+      "p@10": 0.2016,
+      "r@10": 0.6649,
+      "cold_p@10": 0.045,
+      "cold_users": 20
+    }
+  ],
+  "best": {
+    "base": "search_best_cold",
+    "strategy": "hybrid_itemknn",
+    "beta": 0.75,
+    "p@10": 0.2019,
+    "r@10": 0.666,
+    "cold_p@10": 0.05,
+    "cold_users": 20
+  },
+  "improvement_vs_default_cold_p@10": 0.01,
+  "baseline_check": {
+    "default_base": {
+      "base": "default",
+      "strategy": "base",
+      "beta": null,
+      "p@10": 0.1959,
+      "r@10": 0.6464,
+      "cold_p@10": 0.04,
+      "cold_users": 20
+    },
+    "matches_unit15_default": true
+  },
+  "notes": [
+    "所有策略只在 Rtr 上拟合；候选池和 Rte 不参与训练。",
+    "folding_in 和 neighbor_score 的结果可与第 16/17/27 个提交交叉核对。",
+    "热门兜底是 Popularity；ItemKNN 混合是额外的强基线，不作为“热门”的同义词。",
+    "best 只按本固定 holdout 的冷启动 P@10 选择，属于诊断性比较，不是跨数据集结论。",
+    "报告不写时间戳；指标固定 seed 可复现。"
+  ]
+}
