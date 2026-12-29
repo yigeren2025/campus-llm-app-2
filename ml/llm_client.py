@@ -12,6 +12,7 @@
   LLM_API_KEY=sk-xxx
 """
 import json
+import math
 import os
 import re
 import urllib.error
@@ -27,6 +28,16 @@ PROFILES = {
 }
 
 EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
+VALID_LABELS = ("normal", "ad", "abuse", "privacy")
+LABEL_EVIDENCE_PATTERNS = {
+    "ad": re.compile(
+        r"(?:加微信|微信|代写|刷单|返利|代理|论文答案|答案|资料)[^，。！？\s]{0,12}"
+    ),
+    "abuse": re.compile(r"(?:脑子|笑死|滚|丢人|配)[^，。！？\s]{0,12}"),
+    "privacy": re.compile(
+        r"(?:身份证|手机号|住址|钥匙)[^，。！？\s]{0,12}"
+    ),
+}
 
 
 def _post_json(url, payload, api_key, timeout=30):
@@ -45,8 +56,56 @@ def extract_evidence(text, label):
     """
     if label == "normal":
         return ""
-    # 抽证据: 命中关键词所在的连续片段
+    pattern = LABEL_EVIDENCE_PATTERNS.get(label)
+    if pattern is not None:
+        match = pattern.search(text)
+        if match:
+            return match.group(0)
+    # 没有标签触发词时仍返回原文片段，保证结果是原文子串。
     return text[:12]
+
+
+def _parse_json_object(raw):
+    if not isinstance(raw, str):
+        return None
+    try:
+        obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+    except (ValueError, TypeError):
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
+def _valid_label_confidence(obj):
+    label = obj.get("label")
+    if not isinstance(label, str) or label not in VALID_LABELS:
+        return False
+    if "confidence" not in obj:
+        return False
+    confidence = obj["confidence"]
+    if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+        return False
+    return math.isfinite(float(confidence)) and 0.0 <= float(confidence) <= 1.0
+
+
+def _fallback_result():
+    return {"label": "normal", "confidence": 0.0, "evidence": ""}
+
+
+def _finalize_result(obj, text):
+    label = obj["label"]
+    if label == "normal":
+        # normal 的证据统一清空；这不是重试理由。
+        obj["evidence"] = ""
+        return obj
+    evidence = obj.get("evidence")
+    if isinstance(evidence, str) and evidence and evidence in text:
+        # 合法 evidence 原样保留，不能覆盖成 text[:12]。
+        return obj
+    repaired = extract_evidence(text, label)
+    if not isinstance(repaired, str) or not repaired or repaired not in text:
+        return None
+    obj["evidence"] = repaired
+    return obj
 
 
 class LLMClient:
@@ -88,19 +147,28 @@ class LLMClient:
 
     # ---------- 业务方法 ----------
     def moderate(self, text):
-        """输出严格 JSON: label / confidence / evidence。"""
-        raw = self.chat([
+        """输出严格 JSON: label / confidence / evidence。
+
+        JSON 解析、label 或 confidence 不合法时最多重试一次；仍失败回退到
+        normal/0.0/""。标签与 confidence 合法后，evidence 不合法按原文修复，
+        不因 evidence 再重试。normal 的证据统一清空。
+        """
+        messages = [
             {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
                                           "字段为 label(normal/ad/abuse/privacy), "
                                           "confidence(0-1), evidence(原文片段)。"},
             {"role": "user", "content": text},
-        ])
-        try:
-            obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-        except (ValueError, json.JSONDecodeError):
-            obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
-        obj["evidence"] = extract_evidence(text, obj.get("label", "normal"))
-        return obj
+        ]
+        for _ in range(2):
+            raw = self.chat(messages)
+            obj = _parse_json_object(raw)
+            if obj is None or not _valid_label_confidence(obj):
+                continue
+            result = _finalize_result(obj, text)
+            if result is not None:
+                return result
+            return _fallback_result()
+        return _fallback_result()
 
     def explain(self, user_id, item_title, reason):
         """把推荐依据改写成一句面向用户的解释。"""
