@@ -1,0 +1,462 @@
+{
+  "protocol": {
+    "data": {
+      "directory": "data",
+      "n_users": 320,
+      "n_items": 60,
+      "n_interactions": 5290,
+      "n_social_edges": 971,
+      "matrix": "ml/data.py:build_matrix(interactions)",
+      "social_matrix": "symmetric W from ml/data.py:social_edges"
+    },
+    "split": {
+      "method": "per-user 8:2 holdout",
+      "test_ratio": 0.2,
+      "seed": 42,
+      "n_train_interactions": 4320,
+      "n_test_interactions": 970,
+      "observed_test_fraction": 0.1834,
+      "users_with_test": 317,
+      "users_without_test": 3
+    },
+    "candidate_set": {
+      "definition": "items with Rtr[i, j] == 0 (exclude training interactions)",
+      "topk": 10,
+      "total_candidates": 14880,
+      "min_candidates_per_user": 12,
+      "max_candidates_per_user": 60,
+      "mean_candidates_per_user": 46.5,
+      "zero_candidate_users": 0,
+      "all_test_positives_in_candidates": true
+    },
+    "cold_start": {
+      "definition": "training interactions < 3",
+      "cold_users": 20,
+      "warm_users": 300
+    },
+    "checks": {
+      "train_test_disjoint": true,
+      "train_plus_test_equals_R": true,
+      "all_test_positives_in_candidates": true,
+      "candidate_definition_uses_only_train": true,
+      "test_used_in_candidate_generation": false,
+      "test_used_in_model_training": false
+    },
+    "notes": [
+      "Rtr 与 Rte 不重叠，Rtr + Rte = R。",
+      "候选池只排除训练交互，不使用测试集。",
+      "测试交互只作为留出目标，不参与训练或候选生成；970 条测试交互全部在候选池中。",
+      "冷启动阈值只看训练集交互数：<3 为冷启动。",
+      "协议固定 seed=42；重复运行结果一致，不写时间戳。"
+    ]
+  },
+  "legacy_source": {
+    "commit": "e1d7734",
+    "commit_full": "e1d7734b06b0b52304b9b4993b7a259c222240c4",
+    "path": "ml/recommend.py",
+    "git_blob_sha1": "aff2429b490595585416c4f4136709b08ffa46dc",
+    "sha256": "e2a66acd23b5a5bd594184b508dc3808296358d14f810660e394154b2828191a",
+    "bytes": 4671,
+    "method": "git show e1d7734:ml/recommend.py 后在独立 ModuleType 中加载；未修改当前 ml/recommend.py，也未用当前 SocialMF 冒充旧类",
+    "old_social_update": "P_i += lr * alpha * diff",
+    "current_social_update": "P_i -= lr * alpha * social_factor * diff",
+    "old_has_social_factor": false,
+    "old_has_normalize_social": false,
+    "old_has_folding_in": false,
+    "current_social_factor": 2.0,
+    "note": "旧源码没有 social_factor；旧/新差异包含符号反转和当前显式系数 2.0，本复现严格使用旧源码与当前默认实现。"
+  },
+  "historical_reference": {
+    "legacy_report": {
+      "source": "e1d7734:reports/recommend.json",
+      "socialmf": {
+        "p@10": 0.1569,
+        "r@10": 0.5175,
+        "cold_p@10": 0.01,
+        "cold_users": 20,
+        "sec": 0.8
+      },
+      "mf": {
+        "p@10": 0.1659,
+        "r@10": 0.5474,
+        "cold_p@10": 0.02,
+        "cold_users": 20
+      }
+    },
+    "current_report": {
+      "source": "reports/recommend.json",
+      "socialmf": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04,
+        "cold_users": 20
+      },
+      "mf": {
+        "p@10": 0.1781,
+        "r@10": 0.5876,
+        "cold_p@10": 0.02,
+        "cold_users": 20
+      }
+    },
+    "legacy_report_vs_run": {
+      "historical_metrics": {
+        "p@10": 0.1569,
+        "r@10": 0.5175,
+        "cold_p@10": 0.01,
+        "cold_users": 20,
+        "sec": 0.8
+      },
+      "current_protocol_rerun": {
+        "p@10": 0.1422,
+        "r@10": 0.4691,
+        "cold_p@10": 0.01,
+        "cold_r@10": 0.1176,
+        "cold_users": 20,
+        "warm_users": 300
+      },
+      "matches": false,
+      "cold_p@10_matches": true,
+      "note": "历史报告与当前协议重跑分别列出；当前协议重跑值以 runs.legacy 为准，不把历史报告的总体 P@10/R@10 直接替换为重跑值。"
+    },
+    "current_report_vs_run": {
+      "report_metrics": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04,
+        "cold_users": 20
+      },
+      "run_metrics": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04,
+        "cold_r@10": 0.4706,
+        "cold_users": 20,
+        "warm_users": 300
+      },
+      "matches": true
+    },
+    "historical_epoch_diagnostic": {
+      "note": "历史报告没有记录 epochs。旧 SocialMF 与未改动的 MF 在 15 个 epoch 下同时复现历史报告的 0.1569/0.5175 与 0.1659/0.5474；在 #25 的 40 epoch 口径下，旧 SocialMF 的整体值是 0.1422/0.4691。因此历史报告与当前协议重跑的整体差异主要对应 15 vs 40 epoch，不是本次旧源码加载错误；两者的冷启动 P@10 都是 0.01。",
+      "legacy_socialmf_epochs_15": {
+        "p@10": 0.1569,
+        "r@10": 0.5175,
+        "cold_p@10": 0.01,
+        "cold_users": 20
+      },
+      "mf_epochs_15": {
+        "p@10": 0.1659,
+        "r@10": 0.5474,
+        "cold_p@10": 0.02,
+        "cold_users": 20
+      },
+      "historical_report_socialmf": {
+        "p@10": 0.1569,
+        "r@10": 0.5175,
+        "cold_p@10": 0.01
+      },
+      "historical_report_mf": {
+        "p@10": 0.1659,
+        "r@10": 0.5474,
+        "cold_p@10": 0.02
+      },
+      "current_report_mf": {
+        "p@10": 0.1781,
+        "r@10": 0.5876,
+        "cold_p@10": 0.02
+      },
+      "current_protocol_legacy_40": {
+        "p@10": 0.1422,
+        "r@10": 0.4691,
+        "cold_p@10": 0.01
+      }
+    }
+  },
+  "runs": {
+    "legacy": {
+      "version": "legacy_e1d7734",
+      "source": "git e1d7734:ml/recommend.py",
+      "social_update": "P_i += lr * alpha * diff",
+      "params": {
+        "k": 16,
+        "epochs": 40,
+        "lr": 0.01,
+        "lam": 0.05,
+        "alpha": 0.6,
+        "seed": 42,
+        "social_factor": null,
+        "normalize_social": null,
+        "folding_in": null
+      },
+      "metrics": {
+        "p@10": 0.1422,
+        "r@10": 0.4691,
+        "cold_p@10": 0.01,
+        "cold_r@10": 0.1176,
+        "cold_users": 20,
+        "warm_users": 300
+      },
+      "social_dispersion": 4.569329,
+      "mean_p_norm": 1.324252,
+      "neighbor_diagnostics": {
+        "cold_users": 20,
+        "cold_users_with_social_degree": 20,
+        "cold_users_without_social_degree": 0,
+        "mean_social_degree_cold": 4.1456,
+        "mean_social_degree_warm": 3.9049,
+        "mean_neighbor_mean_distance": 1.991128,
+        "mean_init_distance": 1.044885,
+        "mean_distance_ratio": 2.092451,
+        "mean_cosine_to_neighbor_mean": -0.34493,
+        "note": "距离按 P_i 的欧氏范数计算；neighbor_mean 为 W_i 权重下邻居最终 P 的均值。distance_ratio 小于 1 表示最终 P_i 更接近邻居均值而不是随机初始化。"
+      },
+      "fit_score_sec": 1.4555
+    },
+    "current": {
+      "version": "current_unit15_default",
+      "source": "ml/recommend.py",
+      "social_update": "P_i -= lr * alpha * social_factor * diff",
+      "params": {
+        "k": 16,
+        "epochs": 40,
+        "lr": 0.01,
+        "lam": 0.05,
+        "alpha": 0.6,
+        "seed": 42,
+        "social_factor": 2.0,
+        "normalize_social": false,
+        "folding_in": false
+      },
+      "metrics": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04,
+        "cold_r@10": 0.4706,
+        "cold_users": 20,
+        "warm_users": 300
+      },
+      "social_dispersion": 0.016065,
+      "mean_p_norm": 0.776461,
+      "neighbor_diagnostics": {
+        "cold_users": 20,
+        "cold_users_with_social_degree": 20,
+        "cold_users_without_social_degree": 0,
+        "mean_social_degree_cold": 4.1456,
+        "mean_social_degree_warm": 3.9049,
+        "mean_neighbor_mean_distance": 0.149585,
+        "mean_init_distance": 0.680427,
+        "mean_distance_ratio": 0.22958,
+        "mean_cosine_to_neighbor_mean": 0.986662,
+        "note": "距离按 P_i 的欧氏范数计算；neighbor_mean 为 W_i 权重下邻居最终 P 的均值。distance_ratio 小于 1 表示最终 P_i 更接近邻居均值而不是随机初始化。"
+      },
+      "fit_score_sec": 1.4417
+    }
+  },
+  "decomposition": {
+    "cold_start_interactions": {
+      "cold_users": 20,
+      "warm_users": 300,
+      "cold_min": 0,
+      "cold_max": 2,
+      "cold_mean": 1.45,
+      "cold_total": 29,
+      "cold_distribution": {
+        "0": 1,
+        "1": 9,
+        "2": 10
+      },
+      "warm_mean": 14.3033,
+      "warm_total": 4291,
+      "overall_mean": 13.5,
+      "warm_minus_cold_mean": 12.8533,
+      "warm_to_cold_mean_ratio": 9.8644
+    },
+    "neighbor_vector_randomness": {
+      "legacy": {
+        "cold_users": 20,
+        "cold_users_with_social_degree": 20,
+        "cold_users_without_social_degree": 0,
+        "mean_social_degree_cold": 4.1456,
+        "mean_social_degree_warm": 3.9049,
+        "mean_neighbor_mean_distance": 1.991128,
+        "mean_init_distance": 1.044885,
+        "mean_distance_ratio": 2.092451,
+        "mean_cosine_to_neighbor_mean": -0.34493,
+        "note": "距离按 P_i 的欧氏范数计算；neighbor_mean 为 W_i 权重下邻居最终 P 的均值。distance_ratio 小于 1 表示最终 P_i 更接近邻居均值而不是随机初始化。"
+      },
+      "current": {
+        "cold_users": 20,
+        "cold_users_with_social_degree": 20,
+        "cold_users_without_social_degree": 0,
+        "mean_social_degree_cold": 4.1456,
+        "mean_social_degree_warm": 3.9049,
+        "mean_neighbor_mean_distance": 0.149585,
+        "mean_init_distance": 0.680427,
+        "mean_distance_ratio": 0.22958,
+        "mean_cosine_to_neighbor_mean": 0.986662,
+        "note": "距离按 P_i 的欧氏范数计算；neighbor_mean 为 W_i 权重下邻居最终 P 的均值。distance_ratio 小于 1 表示最终 P_i 更接近邻居均值而不是随机初始化。"
+      },
+      "social_degree_cold": 4.1456,
+      "social_degree_warm": 3.9049,
+      "note": "20 个冷启动用户都有社交邻居（无零度用户），但自身训练交互仅 0—2 条；当前源码的 P 会被社交项拉向邻居均值，旧符号则把 P 推离邻居均值。距离比和余弦只说明向量被社交项改动的方向/幅度，不等于邻居偏好可靠。"
+    },
+    "sign_effect": {
+      "legacy": {
+        "p@10": 0.1422,
+        "r@10": 0.4691,
+        "cold_p@10": 0.01,
+        "cold_r@10": 0.1176,
+        "cold_users": 20,
+        "warm_users": 300,
+        "social_dispersion": 4.569329,
+        "mean_p_norm": 1.324252
+      },
+      "current": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04,
+        "cold_r@10": 0.4706,
+        "cold_users": 20,
+        "warm_users": 300,
+        "social_dispersion": 0.016065,
+        "mean_p_norm": 0.776461
+      },
+      "delta_current_minus_legacy": {
+        "p@10": 0.0537,
+        "r@10": 0.1773,
+        "cold_p@10": 0.03,
+        "cold_r@10": 0.353,
+        "social_dispersion": -4.553264
+      },
+      "initial_social_dispersion": 0.319514,
+      "note": "旧源码是 P_i += lr*alpha*diff 且没有 social_factor；当前默认是 P_i -= lr*alpha*social_factor*diff，social_factor=2.0。因此这里的旧/新差异同时包含符号反转和显式 2.0 系数；没有把旧代码悄悄改成减号。"
+    },
+    "social_information_boundary": {
+      "mf_no_social": {
+        "p@10": 0.1781,
+        "r@10": 0.5876,
+        "cold_p@10": 0.02,
+        "cold_users": 20
+      },
+      "legacy_socialmf": {
+        "p@10": 0.1422,
+        "r@10": 0.4691,
+        "cold_p@10": 0.01
+      },
+      "current_socialmf": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04
+      },
+      "current_minus_mf_cold_p@10": 0.02,
+      "legacy_minus_mf_cold_p@10": -0.01,
+      "note": "MF 无社交项时冷启动 P@10=0.02，当前 SocialMF 为 0.04，旧符号为 0.01。社交项只混合邻居隐向量、不新增交互；0.01 不能靠加社交正则解决，修复符号只把冷启动从 0.01 提到 0.04，仍不是可用水平的证明。"
+    },
+    "normalize_and_folding": {
+      "current_default": {
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04
+      },
+      "normalize_social_true": {
+        "normalize_social": true,
+        "p@10": 0.1906,
+        "r@10": 0.6289,
+        "cold_p@10": 0.02,
+        "cold_users": 20
+      },
+      "normalize_social_false": {
+        "normalize_social": false,
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "cold_p@10": 0.04,
+        "cold_users": 20
+      },
+      "folding_in_true": {
+        "folding_in": true,
+        "p@10": 0.1956,
+        "r@10": 0.6454,
+        "warm_p@10": 0.2063,
+        "warm_r@10": 0.6495,
+        "cold_p@10": 0.035,
+        "cold_r@10": 0.4118,
+        "warm_users": 300,
+        "cold_users": 20
+      },
+      "folding_in_false": {
+        "folding_in": false,
+        "p@10": 0.1959,
+        "r@10": 0.6464,
+        "warm_p@10": 0.2063,
+        "warm_r@10": 0.6495,
+        "cold_p@10": 0.04,
+        "cold_r@10": 0.4706,
+        "warm_users": 300,
+        "cold_users": 20
+      },
+      "normalize_delta_cold": -0.02,
+      "folding_delta_cold": -0.005,
+      "note": "normalize_social=True 的冷启动 P@10=0.02，低于默认 0.04；folding_in=True 为 0.035，也低于 0.04。两者都没有优于修复后的默认实现；折叠只补邻居向量，度归一化只改步长，都不增加冷启动用户的交互信息。"
+    },
+    "search_unit27": {
+      "best_by_p10": {
+        "config_id": "a0.6_k32_n0",
+        "alpha": 0.6,
+        "k": 32,
+        "normalize_social": false,
+        "p@10": 0.2037,
+        "r@10": 0.6722,
+        "cold_p@10": 0.04,
+        "cold_users": 20,
+        "social_dispersion": 0.025688,
+        "mean_p_norm": 0.789896,
+        "sec": 12.8096,
+        "rank_p10": 1,
+        "rank_cold": 2
+      },
+      "best_by_cold": {
+        "config_id": "a0.3_k32_n0",
+        "alpha": 0.3,
+        "k": 32,
+        "normalize_social": false,
+        "p@10": 0.2016,
+        "r@10": 0.6649,
+        "cold_p@10": 0.045,
+        "cold_users": 20,
+        "social_dispersion": 0.079796,
+        "mean_p_norm": 0.807752,
+        "sec": 12.651522,
+        "rank_p10": 3,
+        "rank_cold": 1
+      },
+      "note": "第 27 个提交的最佳冷启动 P@10 是 a0.3_k32_n0 的 0.045，只比默认 0.04 高 0.005；最佳整体 P@10 为 a0.6_k32_n0 的 0.2037，冷启动仍为 0.04。alpha/k 搜索没有提供突破。"
+    }
+  },
+  "conclusion": {
+    "legacy_0.01_reproduced": true,
+    "current_0.04_matches_baseline": true,
+    "legacy_current_protocol_p@10": 0.1422,
+    "historical_reported_p@10": 0.1569,
+    "current_protocol_p@10": 0.1959,
+    "cold_start_still_weak": true,
+    "not_solved": true,
+    "next_step_reserved_for": "#29",
+    "summary": "旧符号在 #25 协议下复现冷启动 P@10=0.01；修复后的默认实现为 0.04。冷启动用户只有 0—2 条训练交互，社交项只做 L-P 平滑，不新增交互；旧符号把邻居推远，当前修复把冷启动拉回一部分，但 MF 无社交时也只有 0.02。normalize_social=True=0.02、folding_in=True=0.035 都没有优于 0.04，#27 的最佳冷启动 0.045 也只是有限改善，0.04 不是已解决冷启动。"
+  },
+  "reproduction": {
+    "command": "python scripts/exp_socialmf_baseline.py",
+    "legacy_source_command": "git show e1d7734:ml/recommend.py",
+    "legacy_report_command": "git show e1d7734:reports/recommend.json",
+    "current_report": "reports/recommend.json"
+  },
+  "notes": [
+    "旧实现从 Git 历史 e1d7734:ml/recommend.py 动态加载，当前 ml/recommend.py 未被修改。",
+    "旧模型没有 normalize_social/folding_in，也没有显式 social_factor；旧符号是加号。",
+    "两次重跑共用第 25 个提交的 Rtr/Rte/W、候选池、TopK=10 和冷启动定义。",
+    "测试集只用于固定评估，不参与旧/新模型选择；没有调参。",
+    "历史报告与当前协议重跑分开记录；历史总体 .1569/.5175 不能替代本次重跑值。",
+    "历史报告整体指标与 15 epoch 的旧 SocialMF/MF 同时吻合；#25 协议按计划使用 40 epoch，因此旧代码重跑的整体值是 .1422/.4691，冷启动 .01 在两者均复现。",
+    "第 27 个提交的搜索仅在固定 holdout 上诊断，不是 K 折或跨数据集结论。",
+    "本提交不实现第 29 个提交的邻居折叠加权/热门兜底等改进。",
+    "报告不写运行时间戳。"
+  ]
+}

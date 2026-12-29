@@ -1,0 +1,51 @@
+{
+  "data": {
+    "directory": "data",
+    "n_users": 320,
+    "n_items": 60,
+    "n_interactions": 5290,
+    "n_social_edges": 971,
+    "matrix": "ml/data.py:build_matrix(interactions)",
+    "social_matrix": "symmetric W from ml/data.py:social_edges"
+  },
+  "split": {
+    "method": "per-user 8:2 holdout",
+    "test_ratio": 0.2,
+    "seed": 42,
+    "n_train_interactions": 4320,
+    "n_test_interactions": 970,
+    "observed_test_fraction": 0.1834,
+    "users_with_test": 317,
+    "users_without_test": 3
+  },
+  "candidate_set": {
+    "definition": "items with Rtr[i, j] == 0 (exclude training interactions)",
+    "topk": 10,
+    "total_candidates": 14880,
+    "min_candidates_per_user": 12,
+    "max_candidates_per_user": 60,
+    "mean_candidates_per_user": 46.5,
+    "zero_candidate_users": 0,
+    "all_test_positives_in_candidates": true
+  },
+  "cold_start": {
+    "definition": "training interactions < 3",
+    "cold_users": 20,
+    "warm_users": 300
+  },
+  "checks": {
+    "train_test_disjoint": true,
+    "train_plus_test_equals_R": true,
+    "all_test_positives_in_candidates": true,
+    "candidate_definition_uses_only_train": true,
+    "test_used_in_candidate_generation": false,
+    "test_used_in_model_training": false
+  },
+  "notes": [
+    "Rtr 与 Rte 不重叠，Rtr + Rte = R。",
+    "候选池只排除训练交互，不使用测试集。",
+    "测试交互只作为留出目标，不参与训练或候选生成；970 条测试交互全部在候选池中。",
+    "冷启动阈值只看训练集交互数：<3 为冷启动。",
+    "协议固定 seed=42；重复运行结果一致，不写时间戳。"
+  ]
+}
