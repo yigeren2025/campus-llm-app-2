@@ -106,6 +106,31 @@ def _fallback_result():
     }
 
 
+def _validation_failure(obj):
+    failures = []
+    label = obj.get("label")
+    if not isinstance(label, str) or label not in VALID_LABELS:
+        failures.append("label 非法（只能是 normal/ad/abuse/privacy）")
+    confidence = obj.get("confidence")
+    if (
+        isinstance(confidence, bool)
+        or not isinstance(confidence, (int, float))
+        or not math.isfinite(float(confidence))
+        or not 0.0 <= float(confidence) <= 1.0
+    ):
+        failures.append("confidence 非法（必须是 0-1 的数值）")
+    return "；".join(failures) if failures else None
+
+
+def _correction_message(reason):
+    return (
+        f"上一条输出未通过校验：{reason}。"
+        "请只输出一个 JSON 对象，字段 label、confidence、evidence；"
+        "label 只能是 normal/ad/abuse/privacy，confidence 是 0-1 数值；"
+        'evidence 必须是原文连续片段，normal 的 evidence 为 ""。'
+    )
+
+
 def _finalize_result(obj, text):
     label = obj["label"]
     if label == "normal":
@@ -128,12 +153,24 @@ def _finalize_result(obj, text):
 
 
 class LLMClient:
-    def __init__(self, backend=None, base_url=None, model=None, api_key=None):
+    def __init__(self, backend=None, base_url=None, model=None, api_key=None,
+                 parse_retries=None):
         self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
         default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"])
         self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
         self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
+        raw_retries = (
+            os.getenv("LLM_PARSE_RETRIES", "1")
+            if parse_retries is None
+            else parse_retries
+        )
+        try:
+            retries = int(raw_retries)
+        except (TypeError, ValueError):
+            retries = 1
+        self.parse_retries = max(0, retries)
+        self.last_retries = 0
         self.calls = 0
 
     # ---------- 低层 ----------
@@ -168,9 +205,10 @@ class LLMClient:
     def moderate(self, text):
         """输出严格 JSON: label / confidence / evidence。
 
-        JSON 解析、label 或 confidence 不合法时最多重试一次；仍失败回退到
-        normal/0.0/""。标签与 confidence 合法后，evidence 不合法按原文修复，
-        不因 evidence 再重试。normal 的证据统一清空。
+        JSON 解析、label 或 confidence 不合法时最多使用 parse_retries 次重试；
+        每次失败后追加失败原因和输出约束。仍失败回退到 normal/0.0/""。
+        标签与 confidence 合法后，evidence 不合法按原文修复，不因 evidence
+        再重试。normal 的证据统一清空。返回值带本次实际重试次数 retries。
         """
         messages = [
             {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
@@ -178,16 +216,32 @@ class LLMClient:
                                           "confidence(0-1), evidence(原文片段)。"},
             {"role": "user", "content": text},
         ]
-        for _ in range(2):
+
+        def finish(result, retries):
+            result["retries"] = retries
+            self.last_retries = retries
+            return result
+
+        for attempt in range(self.parse_retries + 1):
             raw = self.chat(messages)
             obj = _parse_json_object(raw)
-            if obj is None or not _valid_label_confidence(obj):
+            failure = (
+                "不是合法 JSON"
+                if obj is None
+                else _validation_failure(obj)
+            )
+            if failure is not None:
+                if attempt >= self.parse_retries:
+                    break
+                raw_for_log = raw if isinstance(raw, str) else str(raw)
+                messages.append({"role": "assistant", "content": raw_for_log})
+                messages.append({"role": "user", "content": _correction_message(failure)})
                 continue
             result = _finalize_result(obj, text)
             if result is not None:
-                return result
-            return _fallback_result()
-        return _fallback_result()
+                return finish(result, attempt)
+            return finish(_fallback_result(), attempt)
+        return finish(_fallback_result(), self.parse_retries)
 
     def explain(self, user_id, item_title, reason):
         """把推荐依据改写成一句面向用户的解释。"""

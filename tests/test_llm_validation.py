@@ -1,4 +1,4 @@
-"""Strict LLM output validation and evidence repair tests (commit unit 32)."""
+"""Strict LLM output validation and evidence repair tests (units 32-34)."""
 import json
 import os
 import sys
@@ -17,12 +17,13 @@ from ml.llm_client import (  # noqa: E402
 
 TEXT = "出售论文答案，加微信"
 VALID_RESPONSE = {"label": "ad", "confidence": 0.87, "evidence": "论文答案"}
-VALID_RESULT = {**VALID_RESPONSE, "evidence_span": [2, 6]}
+VALID_RESULT = {**VALID_RESPONSE, "evidence_span": [2, 6], "retries": 1}
 FALLBACK = {
     "label": "normal",
     "confidence": 0.0,
     "evidence": "",
     "evidence_span": [0, 0],
+    "retries": 1,
 }
 
 
@@ -30,7 +31,7 @@ class ScriptedClient(LLMClient):
     """Fake chat: returns scripted responses and counts calls."""
 
     def __init__(self, responses):
-        super().__init__(backend="mock", model="rule-mock")
+        super().__init__(backend="mock", model="rule-mock", parse_retries=1)
         self.responses = list(responses)
 
     def chat(self, messages, temperature=0.2, max_tokens=512):
@@ -55,7 +56,8 @@ class TestLLMValidation(unittest.TestCase):
                 result = client.moderate(TEXT)
                 expected_span = [2, 6] if response["label"] == "ad" else [0, 0]
                 self.assertEqual(
-                    result, {**response, "evidence_span": expected_span}
+                    result,
+                    {**response, "evidence_span": expected_span, "retries": 0},
                 )
                 self.assertIs(
                     type(result["confidence"]),
@@ -81,7 +83,8 @@ class TestLLMValidation(unittest.TestCase):
                 client = ScriptedClient([first, second])
                 result = client.moderate(TEXT)
                 self.assertEqual(
-                    result, {**second, "evidence_span": [0, 0]}
+                    result,
+                    {**second, "evidence_span": [0, 0], "retries": 1},
                 )
                 self.assertEqual(client.calls, 2)
 
@@ -106,7 +109,8 @@ class TestLLMValidation(unittest.TestCase):
                 client = ScriptedClient([response, second])
                 result = client.moderate(TEXT)
                 self.assertEqual(
-                    result, {**second, "evidence_span": [2, 6]}
+                    result,
+                    {**second, "evidence_span": [2, 6], "retries": 1},
                 )
                 self.assertEqual(result["confidence"], 0.42)
                 self.assertEqual(client.calls, 2)
@@ -140,6 +144,7 @@ class TestLLMValidation(unittest.TestCase):
                 self.assertEqual(result["evidence"], "论文答案")
                 self.assertEqual(result["evidence_span"], [2, 6])
                 self.assertEqual(TEXT[2:6], result["evidence"])
+                self.assertEqual(result["retries"], 0)
 
     def test_normal_evidence_is_cleared_without_retry(self):
         variants = [
@@ -158,6 +163,7 @@ class TestLLMValidation(unittest.TestCase):
                         "confidence": 0.5,
                         "evidence": "",
                         "evidence_span": [0, 0],
+                        "retries": 0,
                     },
                 )
                 self.assertEqual(client.calls, 1)
@@ -170,7 +176,9 @@ class TestLLMValidation(unittest.TestCase):
         }
         client = ScriptedClient([response])
         result = client.moderate(TEXT)
-        self.assertEqual(result, {**response, "evidence_span": [4, 6]})
+        self.assertEqual(
+            result, {**response, "evidence_span": [4, 6], "retries": 0}
+        )
         self.assertEqual(result["evidence"], "答案")
         self.assertEqual(client.calls, 1)
 
@@ -189,6 +197,7 @@ class TestLLMValidation(unittest.TestCase):
         self.assertIn(result["evidence"], TEXT)
         start, end = result["evidence_span"]
         self.assertEqual(TEXT[start:end], result["evidence"])
+        self.assertEqual(result["retries"], 0)
         self.assertEqual(client.calls, 1)
 
     def test_extract_evidence_is_label_specific(self):
@@ -226,6 +235,7 @@ class TestLLMValidation(unittest.TestCase):
         self.assertEqual(result["evidence"], "论文答案")
         self.assertEqual(result["evidence_span"], [2, 6])
         self.assertEqual(TEXT[2:6], result["evidence"])
+        self.assertEqual(result["retries"], 0)
 
 
 if __name__ == "__main__":
