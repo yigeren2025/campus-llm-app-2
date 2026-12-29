@@ -206,7 +206,7 @@ http://127.0.0.1:8000
 
 | 后端 | 说明 | 默认模型 | 默认接口地址 | API Key |
 |---|---|---|---|---|
-| `mock` | 离线规则替身，**默认后端**；不发起真实模型请求 | `Qwen2.5-7B-Instruct`（代码回退值，mock 不使用） | 不请求 | 不需要 |
+| `mock` | 离线规则替身，**默认后端**；不发起真实模型请求 | `rule-mock` | 不请求 | 不需要 |
 | `local` | 本地 vLLM 部署的 OpenAI 兼容服务 | `Qwen2.5-7B-Instruct` | `http://127.0.0.1:8000/v1` | 一般不需要 |
 | `ollama` | 本地 Ollama 服务 | `qwen2.5:7b` | `http://127.0.0.1:11434/v1` | 一般不需要 |
 | `dashscope` | 阿里云百炼，OpenAI 兼容模式 | `qwen2.5-7b-instruct` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 需要 |
