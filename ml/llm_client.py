@@ -49,20 +49,30 @@ def _post_json(url, payload, api_key, timeout=30):
         return json.loads(r.read().decode("utf-8"))
 
 
+def extract_evidence_span(text, label):
+    """按标签触发词定位证据，返回 (evidence, [start, end])。
+
+    evidence 必须是 text 的连续子串；normal 返回 ("", [0, 0])。
+    找不到标签触发词时退回 text[:12]，并给出对应 span。
+    """
+    if label == "normal":
+        return "", [0, 0]
+    pattern = LABEL_EVIDENCE_PATTERNS.get(label)
+    if pattern is not None:
+        match = pattern.search(text)
+        if match:
+            return match.group(0), [match.start(), match.end()]
+    # 没有标签触发词时仍返回原文片段，保证结果是原文子串。
+    fallback = text[:12]
+    return fallback, [0, len(fallback)]
+
+
 def extract_evidence(text, label):
     """从原文中抽取出触发该标签的证据片段。
 
     审核结果必须可回溯: 返回的片段要真的出现在原文里, 且尽量覆盖命中词。
     """
-    if label == "normal":
-        return ""
-    pattern = LABEL_EVIDENCE_PATTERNS.get(label)
-    if pattern is not None:
-        match = pattern.search(text)
-        if match:
-            return match.group(0)
-    # 没有标签触发词时仍返回原文片段，保证结果是原文子串。
-    return text[:12]
+    return extract_evidence_span(text, label)[0]
 
 
 def _parse_json_object(raw):
@@ -88,7 +98,12 @@ def _valid_label_confidence(obj):
 
 
 def _fallback_result():
-    return {"label": "normal", "confidence": 0.0, "evidence": ""}
+    return {
+        "label": "normal",
+        "confidence": 0.0,
+        "evidence": "",
+        "evidence_span": [0, 0],
+    }
 
 
 def _finalize_result(obj, text):
@@ -96,15 +111,19 @@ def _finalize_result(obj, text):
     if label == "normal":
         # normal 的证据统一清空；这不是重试理由。
         obj["evidence"] = ""
+        obj["evidence_span"] = [0, 0]
         return obj
     evidence = obj.get("evidence")
     if isinstance(evidence, str) and evidence and evidence in text:
         # 合法 evidence 原样保留，不能覆盖成 text[:12]。
+        start = text.find(evidence)
+        obj["evidence_span"] = [start, start + len(evidence)]
         return obj
-    repaired = extract_evidence(text, label)
+    repaired, span = extract_evidence_span(text, label)
     if not isinstance(repaired, str) or not repaired or repaired not in text:
         return None
     obj["evidence"] = repaired
+    obj["evidence_span"] = span
     return obj
 
 
