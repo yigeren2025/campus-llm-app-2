@@ -16,14 +16,21 @@ from ml.llm_client import (  # noqa: E402
 )
 
 TEXT = "出售论文答案，加微信"
+MOCK_META = {"degraded": False, "source": "mock", "attempts": 0}
 VALID_RESPONSE = {"label": "ad", "confidence": 0.87, "evidence": "论文答案"}
-VALID_RESULT = {**VALID_RESPONSE, "evidence_span": [2, 6], "retries": 1}
+VALID_RESULT = {
+    **VALID_RESPONSE,
+    "evidence_span": [2, 6],
+    "retries": 1,
+    **MOCK_META,
+}
 FALLBACK = {
     "label": "normal",
     "confidence": 0.0,
     "evidence": "",
     "evidence_span": [0, 0],
     "retries": 1,
+    **MOCK_META,
 }
 
 
@@ -57,7 +64,12 @@ class TestLLMValidation(unittest.TestCase):
                 expected_span = [2, 6] if response["label"] == "ad" else [0, 0]
                 self.assertEqual(
                     result,
-                    {**response, "evidence_span": expected_span, "retries": 0},
+                    {
+                        **response,
+                        "evidence_span": expected_span,
+                        "retries": 0,
+                        **MOCK_META,
+                    },
                 )
                 self.assertIs(
                     type(result["confidence"]),
@@ -84,7 +96,12 @@ class TestLLMValidation(unittest.TestCase):
                 result = client.moderate(TEXT)
                 self.assertEqual(
                     result,
-                    {**second, "evidence_span": [0, 0], "retries": 1},
+                    {
+                        **second,
+                        "evidence_span": [0, 0],
+                        "retries": 1,
+                        **MOCK_META,
+                    },
                 )
                 self.assertEqual(client.calls, 2)
 
@@ -110,7 +127,12 @@ class TestLLMValidation(unittest.TestCase):
                 result = client.moderate(TEXT)
                 self.assertEqual(
                     result,
-                    {**second, "evidence_span": [2, 6], "retries": 1},
+                    {
+                        **second,
+                        "evidence_span": [2, 6],
+                        "retries": 1,
+                        **MOCK_META,
+                    },
                 )
                 self.assertEqual(result["confidence"], 0.42)
                 self.assertEqual(client.calls, 2)
@@ -164,6 +186,7 @@ class TestLLMValidation(unittest.TestCase):
                         "evidence": "",
                         "evidence_span": [0, 0],
                         "retries": 0,
+                        **MOCK_META,
                     },
                 )
                 self.assertEqual(client.calls, 1)
@@ -177,7 +200,13 @@ class TestLLMValidation(unittest.TestCase):
         client = ScriptedClient([response])
         result = client.moderate(TEXT)
         self.assertEqual(
-            result, {**response, "evidence_span": [4, 6], "retries": 0}
+            result,
+            {
+                **response,
+                "evidence_span": [4, 6],
+                "retries": 0,
+                **MOCK_META,
+            },
         )
         self.assertEqual(result["evidence"], "答案")
         self.assertEqual(client.calls, 1)

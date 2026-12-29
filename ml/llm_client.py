@@ -15,6 +15,7 @@ import json
 import math
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -154,7 +155,7 @@ def _finalize_result(obj, text):
 
 class LLMClient:
     def __init__(self, backend=None, base_url=None, model=None, api_key=None,
-                 parse_retries=None):
+                 parse_retries=None, network_retries=None, retry_backoff=None):
         self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
         default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"])
         self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
@@ -170,22 +171,69 @@ class LLMClient:
         except (TypeError, ValueError):
             retries = 1
         self.parse_retries = max(0, retries)
+
+        raw_network_retries = (
+            os.getenv("LLM_NETWORK_RETRIES", "2")
+            if network_retries is None
+            else network_retries
+        )
+        try:
+            network = int(raw_network_retries)
+        except (TypeError, ValueError):
+            network = 2
+        self.network_retries = max(0, network)
+
+        raw_backoff = (
+            os.getenv("LLM_RETRY_BACKOFF", "0.25")
+            if retry_backoff is None
+            else retry_backoff
+        )
+        try:
+            backoff = float(raw_backoff)
+        except (TypeError, ValueError):
+            backoff = 0.25
+        self.retry_backoff = max(0.0, backoff)
+
         self.last_retries = 0
+        self.last_source = "mock" if self.backend == "mock" else "api"
+        self.last_degraded = False
+        self.last_network_attempts = 0
         self.calls = 0
 
     # ---------- 低层 ----------
     def chat(self, messages, temperature=0.2, max_tokens=512):
         self.calls += 1
         if self.backend == "mock":
+            self.last_source = "mock"
+            self.last_degraded = False
+            self.last_network_attempts = 0
             return self._mock(messages)
         payload = {"model": self.model, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
-        try:
-            data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key)
-            return data["choices"][0]["message"]["content"]
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
-            # 线上模型不可用时自动降级, 保证课堂演示不中断
-            return self._mock(messages)
+        attempts = 0
+        for attempt in range(self.network_retries + 1):
+            attempts += 1
+            try:
+                data = _post_json(
+                    f"{self.base_url}/chat/completions", payload, self.api_key
+                )
+                self.last_source = "api"
+                self.last_degraded = False
+                self.last_network_attempts = attempts
+                return data["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as exc:
+                # 4xx 是请求本身有问题，重试没有意义；5xx 才退避重试。
+                if 400 <= exc.code < 500:
+                    break
+            except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
+                pass
+            if attempt < self.network_retries:
+                time.sleep(self.retry_backoff * (2 ** attempt))
+        # 网络不可用时自动降级, 保证课堂演示不中断
+        self.last_source = "mock"
+        self.last_degraded = True
+        self.last_network_attempts = attempts
+        return self._mock(messages)
 
     def _mock(self, messages):
         """离线替身: 用规则模拟结构化输出, 便于无 GPU 环境跑通。"""
@@ -216,14 +264,23 @@ class LLMClient:
                                           "confidence(0-1), evidence(原文片段)。"},
             {"role": "user", "content": text},
         ]
+        network_attempts = 0
+        degraded = False
+        source = "mock" if self.backend == "mock" else "api"
 
         def finish(result, retries):
             result["retries"] = retries
+            result["degraded"] = degraded
+            result["source"] = source
+            result["attempts"] = network_attempts
             self.last_retries = retries
             return result
 
         for attempt in range(self.parse_retries + 1):
             raw = self.chat(messages)
+            network_attempts += self.last_network_attempts
+            degraded = degraded or self.last_degraded
+            source = self.last_source
             obj = _parse_json_object(raw)
             failure = (
                 "不是合法 JSON"

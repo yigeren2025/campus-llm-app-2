@@ -12,12 +12,19 @@ sys.path.insert(0, str(ROOT))
 from ml.llm_client import LLMClient  # noqa: E402
 
 TEXT = "出售论文答案，加微信"
+MOCK_META = {"degraded": False, "source": "mock", "attempts": 0}
 VALID_RESPONSE = {"label": "ad", "confidence": 0.87, "evidence": "论文答案"}
-VALID_RESULT = {**VALID_RESPONSE, "evidence_span": [2, 6], "retries": 1}
+VALID_RESULT = {
+    **VALID_RESPONSE,
+    "evidence_span": [2, 6],
+    "retries": 1,
+    **MOCK_META,
+}
 VALID_FIRST = {
     **VALID_RESPONSE,
     "evidence_span": [2, 6],
     "retries": 0,
+    **MOCK_META,
 }
 FALLBACK = {
     "label": "normal",
@@ -25,6 +32,7 @@ FALLBACK = {
     "evidence": "",
     "evidence_span": [0, 0],
     "retries": 1,
+    **MOCK_META,
 }
 
 
@@ -119,6 +127,7 @@ class TestLLMRetry(unittest.TestCase):
                 "evidence": "",
                 "evidence_span": [0, 0],
                 "retries": 0,
+                **MOCK_META,
             },
         )
         self.assertEqual(client.calls, 1)
@@ -133,7 +142,12 @@ class TestLLMRetry(unittest.TestCase):
         result = client.moderate(TEXT)
         self.assertEqual(
             result,
-            {**VALID_RESPONSE, "evidence_span": [2, 6], "retries": 2},
+            {
+                **VALID_RESPONSE,
+                "evidence_span": [2, 6],
+                "retries": 2,
+                **MOCK_META,
+            },
         )
         self.assertEqual(client.calls, 3)
         self.assertEqual(client.last_retries, 2)
@@ -154,6 +168,7 @@ class TestLLMRetry(unittest.TestCase):
                 "evidence": "",
                 "evidence_span": [0, 0],
                 "retries": 2,
+                **MOCK_META,
             },
         )
         self.assertEqual(client.calls, 3)
@@ -183,6 +198,7 @@ class TestLLMRetry(unittest.TestCase):
                 "evidence": "",
                 "evidence_span": [0, 0],
                 "retries": 0,
+                **MOCK_META,
             },
         )
         self.assertEqual(client.calls, 1)
