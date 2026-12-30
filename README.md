@@ -15,7 +15,7 @@
 - **大模型模块**：内容审核与推荐解释，默认由离线规则替身 `mock` 实现；支持切换到本地或国内开源大模型服务。
 - **Web 应用**：FastAPI 后端加单页前端，包含身份、发布、推荐流和审核记录四个功能入口。
 
-系统模块、接口契约、请求流程以及冷启动/缓存位置见 [docs/architecture.md](docs/architecture.md)；3—5 分钟演示脚本与录屏清单见 [docs/demo.md](docs/demo.md)；录屏成品见 [docs/demo.mp4](docs/demo.mp4)，字幕见 [docs/demo.srt](docs/demo.srt)。
+系统模块、接口契约、请求流程以及冷启动/缓存位置见 [docs/architecture.md](docs/architecture.md)；演示视频见 [docs/demo.mp4](docs/demo.mp4)。
 
 ## 2. 环境与安装
 
