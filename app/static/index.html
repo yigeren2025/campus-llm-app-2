@@ -7,81 +7,447 @@
 <style>
 :root{--bg:#0f1216;--card:#171b21;--line:#262c35;--fg:#e6e9ef;--dim:#9aa4b2;--acc:#4c8dff;--ok:#3ecf8e;--warn:#f5a524;--bad:#f2555a}
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 header h1{font-size:17px;margin:0;font-weight:600}
+.header-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .badge{font-size:12px;color:var(--dim);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
-main{max-width:1080px;margin:0 auto;padding:22px;display:grid;gap:18px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-section h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:600;letter-spacing:.04em}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 12px;font-size:13px}
+.tab.active{color:#fff;border-color:var(--acc);background:rgba(76,141,255,.16)}
+.tab .count{font-size:11px;opacity:.75;margin-left:3px}
+main{max-width:1080px;margin:0 auto;padding:22px}
+section.view{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+section.view[hidden]{display:none}
+.view-head{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.view-head h2{font-size:19px;margin:0 0 3px;font-weight:600}
+.view-desc{color:var(--dim);font-size:13px;margin:0}
+.view-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,select{background:#0f1216;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;font-size:14px;flex:1;min-width:180px}
 button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+button:disabled{opacity:.48;cursor:not-allowed}
+.panel{border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:#12161b}
+.panel h3{font-size:13px;color:var(--dim);margin:0 0 10px;font-weight:600}
+.permission{border:1px solid var(--warn);background:rgba(245,165,36,.08);padding:12px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.permission p{margin:0;color:#ffd79a;font-size:13px}
+.permission strong{color:var(--warn)}
+.state{font-size:13px;margin-top:9px;white-space:pre-wrap}
+.state.loading{color:var(--dim)}
+.state.error{color:var(--bad)}
+.state.ok{color:var(--ok)}
+.empty{padding:10px 0;color:var(--dim);font-size:13px}
+.audit-result{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:#12161b}
+.audit-result .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.audit-result .status{margin-top:8px;color:var(--dim);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#12161b}
 .card .t{font-weight:600;margin-bottom:4px}
 .card .m{font-size:12px;color:var(--dim)}
 .card .r{font-size:13px;margin-top:8px;color:#cfd6e2;border-left:2px solid var(--acc);padding-left:8px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--dim);font-weight:600}
 .tag{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid}
 .tag.normal{color:var(--ok);border-color:var(--ok)}
 .tag.ad{color:var(--warn);border-color:var(--warn)}
 .tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
 .muted{color:var(--dim);font-size:13px}
+.evidence{margin-top:8px}
+.evidence .context{margin-top:4px;background:#0f1216;border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.7}
+mark{background:#3a2d16;color:#ffd479;padding:0 2px;border-radius:3px}
 </style>
 </head>
 <body>
 <header>
   <h1>校园社群推荐与审核平台</h1>
-  <span class="badge" id="stat">加载中</span>
+  <div class="header-meta">
+    <span class="badge" id="currentBadge">未登录</span>
+    <span class="badge" id="stat">加载中</span>
+  </div>
+  <nav class="tabs" aria-label="页面视图">
+    <button type="button" class="tab active" data-view-button="identity" onclick="showView('identity')">身份</button>
+    <button type="button" class="tab" data-view-button="publish" onclick="showView('publish')">发布</button>
+    <button type="button" class="tab" data-view-button="recommend" onclick="showView('recommend')">推荐</button>
+    <button type="button" class="tab" data-view-button="audit" onclick="showView('audit')">审核记录 <span class="count" id="auditCount">0</span></button>
+  </nav>
 </header>
 <main>
-  <section>
-    <h2>身份</h2>
-    <div class="row">
-      <input id="uid" value="u0001" placeholder="用户编号 u0001"/>
-      <button onclick="login()">进入社群</button>
-      <span class="muted" id="who"></span>
+  <section class="view" id="view-identity" data-view="identity">
+    <div class="view-head">
+      <div>
+        <h2>身份</h2>
+        <p class="view-desc">输入用户编号进入社群。登录状态只保存在当前页面，这是前端流程提示。</p>
+      </div>
+      <button type="button" class="ghost" onclick="showView('publish')">前往发布</button>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <input id="uid" value="u0001" placeholder="用户编号 u0001" aria-label="用户编号"/>
+        <button type="button" id="loginBtn" onclick="login()">进入社群</button>
+      </div>
+      <div class="muted" id="who" style="margin-top:10px">当前：未登录</div>
+      <div class="state" id="loginStatus" role="status" aria-live="polite" hidden></div>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="ghost" onclick="showView('publish')">前往发布</button>
+      <button type="button" class="ghost" onclick="showView('audit')">查看审核记录</button>
     </div>
   </section>
 
-  <section>
-    <h2>发布内容（先审核，再进推荐池）</h2>
-    <div class="row">
-      <input id="txt" placeholder="说点什么，例如：今晚七点图书馆自习，有人一起吗"/>
-      <button onclick="publish()">发布</button>
+  <section class="view" id="view-publish" data-view="publish" hidden>
+    <div class="view-head">
+      <div>
+        <h2>发布</h2>
+        <p class="view-desc">先审核，再进入推荐池。失败时保留输入，可再次点击发布。</p>
+      </div>
+      <button type="button" class="ghost" onclick="showView('identity')">返回身份</button>
     </div>
-    <div id="auditBox" class="muted" style="margin-top:10px"></div>
+    <div class="permission" id="publishPermission">
+      <p><strong>请先登录</strong> 后再发布，登录后本区域自动恢复。（仅前端流程提示，非服务端鉴权）</p>
+      <button type="button" class="ghost" onclick="showView('identity')">前往身份</button>
+    </div>
+    <div id="publishForm" hidden>
+      <div class="panel">
+        <h3>内容审核</h3>
+        <div class="row">
+          <input id="txt" placeholder="说点什么，例如：今晚七点图书馆自习，有人一起吗" aria-label="发布内容"/>
+          <button type="button" id="publishBtn" onclick="publish()">发布</button>
+        </div>
+        <div class="state" id="publishStatus" role="status" aria-live="polite" hidden></div>
+        <div class="audit-result" id="auditBox" aria-live="polite" hidden></div>
+        <button type="button" class="ghost" id="publishAuditBtn" onclick="showView('audit')" hidden>查看审核记录</button>
+      </div>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="ghost" onclick="showView('identity')">返回身份</button>
+      <button type="button" class="ghost" onclick="showView('audit')">查看审核记录</button>
+    </div>
   </section>
 
-  <section>
-    <h2>推荐流</h2>
-    <div class="row" style="margin-bottom:12px">
-      <select id="k"><option>5</option><option selected>10</option><option>20</option></select>
-      <button onclick="rec()">刷新推荐</button>
-      <span class="muted">每条推荐都附带可核验的理由</span>
+  <section class="view" id="view-recommend" data-view="recommend" hidden>
+    <div class="view-head">
+      <div>
+        <h2>推荐</h2>
+        <p class="view-desc">推荐卡片显示可核验的理由和 item_id；视图切换不重新训练模型。</p>
+      </div>
+      <button type="button" class="ghost" onclick="showView('publish')">返回发布</button>
     </div>
-    <div class="cards" id="recs"></div>
+    <div class="permission" id="recPermission">
+      <p><strong>请先登录</strong> 后再查看推荐，登录后本区域自动恢复。（仅前端流程提示，非服务端鉴权）</p>
+      <button type="button" class="ghost" onclick="showView('identity')">前往身份</button>
+    </div>
+    <div id="recForm" hidden>
+      <div class="panel">
+        <h3>推荐流</h3>
+        <div class="row">
+          <select id="k" aria-label="推荐数量">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+          <button type="button" id="recBtn" onclick="rec()">刷新推荐</button>
+          <span class="muted">每条推荐都附带可核验的理由</span>
+        </div>
+        <div class="state" id="recState" role="status" aria-live="polite" hidden></div>
+        <div class="cards" id="recs"></div>
+      </div>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="ghost" onclick="showView('publish')">返回发布</button>
+      <button type="button" class="ghost" onclick="showView('audit')">查看审核记录</button>
+    </div>
   </section>
 
-  <section>
-    <h2>审核记录</h2>
-    <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th></tr></thead>
-    <tbody id="logs"></tbody></table>
+  <section class="view" id="view-audit" data-view="audit" hidden>
+    <div class="view-head">
+      <div>
+        <h2>审核记录</h2>
+        <p class="view-desc">来自 /api/audit 的最近记录；无记录时显示空态，不显示空白表格。</p>
+      </div>
+      <button type="button" class="ghost" onclick="showView('recommend')">返回推荐</button>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <button type="button" id="auditRefreshBtn" onclick="loadAudit()">刷新审核记录</button>
+        <span class="muted">发布成功后会自动刷新这里</span>
+      </div>
+      <div class="state" id="auditState" role="status" aria-live="polite">加载中…</div>
+      <table id="auditTable" hidden>
+        <thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th><th>来源</th><th>状态</th></tr></thead>
+        <tbody id="logs"></tbody>
+      </table>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="ghost" onclick="showView('recommend')">返回推荐</button>
+      <button type="button" class="ghost" onclick="showView('identity')">返回身份</button>
+    </div>
   </section>
 </main>
 <script>
 const $=s=>document.querySelector(s);
-async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${r.audit.label}">${r.audit.label}</span> 置信度 ${r.audit.confidence} · 证据「${r.audit.evidence}」 · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();}catch(e){alert(e.message);}}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}</div><div class="r">${x.reason}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${e.message}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('');}
-stats();logs();setInterval(stats,15000);
+const LABELS=['normal','ad','abuse','privacy'];
+const busy={login:false,publish:false,recommend:false,audit:false};
+let currentUser=null;
+let auditRequest=null;
+
+class ApiError extends Error{
+  constructor(message,status){super(message);this.name='ApiError';this.status=status;}
+}
+function node(tag,cls,text){
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text!==undefined)n.textContent=String(text);
+  return n;
+}
+function setState(el,text,kind){
+  el.textContent=text||'';
+  el.className='state'+(kind?' '+kind:'');
+  el.hidden=!text;
+}
+function formatError(e){
+  if(e&&e.status){
+    const detail=e.message||('HTTP '+e.status);
+    if(e.status===404)return '用户不存在（'+detail+'）';
+    if(e.status===400)return '请求参数错误：'+detail;
+    return '请求失败（'+e.status+'）：'+detail;
+  }
+  return '网络错误，请确认服务已启动后重试';
+}
+function labelNode(label){
+  const raw=label===undefined||label===null?'normal':String(label);
+  return node('span','tag '+(LABELS.includes(raw)?raw:'normal'),raw);
+}
+function sourceNode(result){
+  const source=result&&result.source?String(result.source):'unknown';
+  const n=node('span','badge','来源：'+source);
+  if(result&&result.degraded)n.classList.add('warn');
+  return n;
+}
+function degradedNode(result){
+  const degraded=!!(result&&result.degraded);
+  return node('span','badge '+(degraded?'warn':'ok'),degraded?'已降级':'正常');
+}
+function evidenceNode(text,result){
+  const rawText=typeof text==='string'?text:String(text===undefined||text===null?'':text);
+  const evidence=result&&typeof result.evidence==='string'?result.evidence:'';
+  const wrap=node('div','evidence');
+  if(!evidence){wrap.appendChild(node('span','muted','证据：空'));return wrap;}
+  wrap.appendChild(node('span','muted','证据：'));
+  const span=result&&Array.isArray(result.evidence_span)?result.evidence_span:null;
+  const start=span&&span.length===2?Number(span[0]):NaN;
+  const end=span&&span.length===2?Number(span[1]):NaN;
+  const context=node('div','context');
+  if(Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&start<end&&end<=rawText.length&&rawText.slice(start,end)===evidence){
+    context.appendChild(document.createTextNode(rawText.slice(0,start)));
+    context.appendChild(node('mark',null,evidence));
+    context.appendChild(document.createTextNode(rawText.slice(end)));
+    wrap.appendChild(context);
+    wrap.appendChild(node('span','muted','span ['+start+', '+end+']'));
+  }else{
+    context.textContent=evidence;
+    wrap.appendChild(context);
+  }
+  return wrap;
+}
+function renderAudit(text,audit,published){
+  const box=$('#auditBox');
+  box.replaceChildren();
+  const head=node('div','head');
+  head.append(
+    node('span','muted','审核结果 '),
+    labelNode(audit.label),
+    node('span','muted','置信度 '+String(audit.confidence)),
+    sourceNode(audit),
+    degradedNode(audit)
+  );
+  box.append(head,evidenceNode(text,audit),node('div','status',published?'已发布':'已拦截'));
+}
+async function api(u,o){
+  const r=await fetch(u,o);
+  let payload=null;
+  try{payload=await r.json();}catch(e){payload=null;}
+  if(!r.ok){
+    const raw=payload&&payload.detail!==undefined?payload.detail:(payload||('HTTP '+r.status));
+    const detail=typeof raw==='string'?raw:JSON.stringify(raw);
+    throw new ApiError(detail||('HTTP '+r.status),r.status);
+  }
+  if(payload===null)throw new ApiError('响应不是合法 JSON',r.status);
+  return payload;
+}
+function updateControls(){
+  const logged=!!currentUser;
+  $('#loginBtn').disabled=busy.login;
+  $('#loginBtn').textContent=busy.login?'登录中…':'进入社群';
+  $('#publishForm').hidden=!logged;
+  $('#publishPermission').hidden=logged;
+  $('#publishBtn').disabled=busy.publish||!logged;
+  $('#publishBtn').textContent=busy.publish?'发布中…':'发布';
+  $('#txt').disabled=!logged||busy.publish;
+  $('#recForm').hidden=!logged;
+  $('#recPermission').hidden=logged;
+  $('#recBtn').disabled=busy.recommend||!logged;
+  $('#recBtn').textContent=busy.recommend?'加载中…':'刷新推荐';
+  $('#k').disabled=!logged||busy.recommend;
+  $('#auditRefreshBtn').disabled=busy.audit;
+  $('#auditRefreshBtn').textContent=busy.audit?'刷新中…':'刷新审核记录';
+}
+async function loadStats(){
+  try{
+    const s=await api('/api/stats');
+    $('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;
+    $('#stat').title='';
+  }catch(e){
+    $('#stat').textContent='服务未连接';
+    $('#stat').title=formatError(e);
+  }
+}
+async function login(){
+  if(busy.login)return;
+  const uid=$('#uid').value.trim();
+  if(!uid){setState($('#loginStatus'),'请输入用户编号','error');return;}
+  busy.login=true;updateControls();
+  setState($('#loginStatus'),'加载中…','loading');
+  try{
+    const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});
+    currentUser=r;
+    $('#who').textContent='当前：'+r.name+'（'+r.user_id+'）';
+    $('#currentBadge').textContent=r.name;
+    setState($('#loginStatus'),'登录成功；现在可以进入发布或推荐。','ok');
+    $('#recs').replaceChildren();
+    setState($('#recState'),'请选择 k，然后点击“刷新推荐”。');
+    setState($('#publishStatus'),'');
+    $('#auditBox').replaceChildren();
+    $('#auditBox').hidden=true;
+    $('#publishAuditBtn').hidden=true;
+  }catch(e){
+    setState($('#loginStatus'),'登录失败：'+formatError(e),'error');
+  }finally{
+    busy.login=false;updateControls();
+  }
+}
+async function publish(){
+  if(busy.publish)return;
+  if(!currentUser){setState($('#publishStatus'),'请先登录','error');return;}
+  const text=$('#txt').value.trim();
+  if(!text){setState($('#publishStatus'),'请输入要发布的内容','error');return;}
+  if(text.length<4){setState($('#publishStatus'),'内容至少 4 个字','error');return;}
+  busy.publish=true;updateControls();
+  setState($('#publishStatus'),'加载中…','loading');
+  $('#auditBox').replaceChildren();
+  $('#auditBox').hidden=true;
+  $('#publishAuditBtn').hidden=true;
+  try{
+    const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    renderAudit(text,r.audit,r.published);
+    $('#auditBox').hidden=false;
+    $('#txt').value='';
+    const audit=await loadAudit();
+    const outcome=r.published?'发布成功':'审核完成（已拦截）';
+    if(audit.ok){
+      setState($('#publishStatus'),outcome+'；审核记录已刷新（'+audit.count+' 条）。','ok');
+    }else{
+      setState($('#publishStatus'),outcome+'；审核记录刷新失败：'+audit.error,'error');
+    }
+    $('#publishAuditBtn').hidden=false;
+  }catch(e){
+    setState($('#publishStatus'),'发布失败：'+formatError(e),'error');
+  }finally{
+    busy.publish=false;updateControls();
+  }
+}
+function loadAudit(){
+  if(auditRequest)return auditRequest;
+  auditRequest=(async()=>{
+    busy.audit=true;updateControls();
+    setState($('#auditState'),'加载中…','loading');
+    $('#auditTable').hidden=true;
+    try{
+      const list=await api('/api/audit?limit=15');
+      $('#auditCount').textContent=String(list.length);
+      if(!list.length){
+        $('#logs').replaceChildren();
+        setState($('#auditState'),'暂无审核记录');
+        return {ok:true,count:0};
+      }
+      const body=$('#logs');
+      body.replaceChildren();
+      for(const x of list.slice().reverse()){
+        const tr=document.createElement('tr');
+        const evidenceCell=document.createElement('td');
+        evidenceCell.appendChild(evidenceNode(x.text,x));
+        const labelCell=document.createElement('td');
+        labelCell.appendChild(labelNode(x.label));
+        const sourceCell=document.createElement('td');
+        sourceCell.appendChild(sourceNode(x));
+        const stateCell=document.createElement('td');
+        stateCell.appendChild(degradedNode(x));
+        tr.append(
+          node('td',null,String(x.text||'').slice(0,26)),
+          labelCell,
+          node('td',null,x.confidence),
+          evidenceCell,
+          sourceCell,
+          stateCell
+        );
+        body.appendChild(tr);
+      }
+      $('#auditTable').hidden=false;
+      setState($('#auditState'),'');
+      return {ok:true,count:list.length};
+    }catch(e){
+      $('#auditTable').hidden=true;
+      setState($('#auditState'),'审核记录加载失败：'+formatError(e),'error');
+      return {ok:false,count:0,error:formatError(e)};
+    }finally{
+      busy.audit=false;updateControls();
+    }
+  })().finally(()=>{auditRequest=null;});
+  return auditRequest;
+}
+async function rec(){
+  if(busy.recommend)return;
+  if(!currentUser){setState($('#recState'),'请先登录','error');return;}
+  const k=$('#k').value;
+  busy.recommend=true;updateControls();
+  setState($('#recState'),'加载中…','loading');
+  $('#recs').replaceChildren();
+  try{
+    const list=await api('/api/recommend?user_id='+encodeURIComponent(currentUser.user_id)+'&k='+encodeURIComponent(k));
+    if(!list.length){setState($('#recState'),'暂无推荐');return;}
+    setState($('#recState'),'');
+    for(const item of list){
+      const card=node('div','card');
+      card.append(
+        node('div','t',item.title),
+        node('div','m',`${item.category} · 分数 ${item.score} · ${item.item_id}`),
+        node('div','r','推荐理由：'+String(item.reason))
+      );
+      $('#recs').appendChild(card);
+    }
+  }catch(e){
+    setState($('#recState'),'推荐加载失败：'+formatError(e),'error');
+  }finally{
+    busy.recommend=false;updateControls();
+  }
+}
+function showView(name){
+  for(const view of document.querySelectorAll('[data-view]'))view.hidden=view.dataset.view!==name;
+  for(const tab of document.querySelectorAll('[data-view-button]')){
+    const active=tab.dataset.viewButton===name;
+    tab.classList.toggle('active',active);
+    tab.setAttribute('aria-current',active?'page':'false');
+  }
+}
+updateControls();
+showView('identity');
+loadStats();
+loadAudit();
+setInterval(loadStats,15000);
 </script>
 </body>
 </html>

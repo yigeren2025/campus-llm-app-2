@@ -30,14 +30,63 @@ for a, b, w in D.social_edges(DATA["social"], N_U):
 
 app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
-ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
+ENGINE = {
+    "rec": None,
+    "scores": None,
+    "items": {},
+    "user_ids": set(),
+    "llm": llm_client.LLMClient(),
+    "cache": {},
+    "explain_cache": {},
+    "audit": [],
+}
 
 
 @app.on_event("startup")
 def _warm():
+    """拟合 ItemKNN 并预计算全部用户-内容分数；请求阶段不再重复 score(R)。"""
     t0 = time.time()
     ENGINE["rec"] = RC.ItemKNN(topk=30).fit(R)
+    ENGINE["scores"] = ENGINE["rec"].score(R)
+    ENGINE["items"] = {it["item_id"]: it for it in DATA["items"]}
+    ENGINE["user_ids"] = {u["user_id"] for u in DATA["users"]}
     ENGINE["warm_sec"] = round(time.time() - t0, 2)
+
+
+def _clear_recommendation_cache():
+    """推荐缓存只依赖静态 DATA/R、已拟合模型与当前 LLM；清空即可强制重算。"""
+    ENGINE["cache"].clear()
+    ENGINE["explain_cache"].clear()
+
+
+def _recommend_for_user(user_id: str, k: int):
+    if user_id not in ENGINE["user_ids"]:
+        raise HTTPException(404, "user not found")
+    ck = f"{user_id}:{k}"
+    if ck in ENGINE["cache"]:
+        return ENGINE["cache"][ck]
+    i = int(user_id[1:]) - 1
+    S = ENGINE["scores"]
+    # 过滤掉该用户已经交互过的内容, 只保留未读候选
+    cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
+    out = []
+    for j in cand:
+        it = ENGINE["items"][f"i{j + 1:04d}"]
+        reason = f"与你关注方向相近的《{it['category']}》内容"
+        ekey = (user_id, it["item_id"], reason)
+        if ekey not in ENGINE["explain_cache"]:
+            ENGINE["explain_cache"][ekey] = ENGINE["llm"].explain(
+                user_id, it["title"], reason
+            )
+        out.append({
+            "item_id": it["item_id"],
+            "title": it["title"],
+            "category": it["category"],
+            "score": round(float(S[i, j]), 4),
+            "reason": ENGINE["explain_cache"][ekey],
+        })
+    ENGINE["cache"][ck] = out
+    return out
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -49,7 +98,7 @@ def index():
 @app.post("/api/login")
 def login(body: dict):
     uid = body.get("user_id", "")
-    if uid not in {u["user_id"] for u in DATA["users"]}:
+    if uid not in ENGINE["user_ids"]:
         raise HTTPException(404, "user not found")
     return {"user_id": uid, "name": f"用户{uid[1:]}"}
 
@@ -68,25 +117,34 @@ def publish(body: dict):
 @app.get("/api/recommend")
 def recommend(user_id: str, k: int = 10):
     """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
-    if user_id not in {u["user_id"] for u in DATA["users"]}:
-        raise HTTPException(404, "user not found")
-    ck = f"{user_id}:{k}"
-    if ck in ENGINE["cache"]:
-        return JSONResponse(ENGINE["cache"][ck])
-    i = int(user_id[1:]) - 1
-    S = ENGINE["rec"].score(R)
-    # 过滤掉该用户已经交互过的内容, 只保留未读候选
-    cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
-    items = {it["item_id"]: it for it in DATA["items"]}
-    out = []
-    for j in cand:
-        it = items[f"i{j + 1:04d}"]
-        reason = f"与你关注方向相近的《{it['category']}》内容"
-        out.append({"item_id": it["item_id"], "title": it["title"],
-                    "category": it["category"], "score": round(float(S[i, j]), 4),
-                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason)})
-    ENGINE["cache"][ck] = out
-    return JSONResponse(out)
+    return JSONResponse(_recommend_for_user(user_id, k))
+
+
+@app.post("/api/recommend_batch")
+def recommend_batch(body: dict):
+    """一次请求多个用户；每个用户的结果与单用户接口完全一致。"""
+    user_ids = body.get("user_ids")
+    if not isinstance(user_ids, list) or any(
+        not isinstance(uid, str) for uid in user_ids
+    ):
+        raise HTTPException(400, "user_ids must be a list of strings")
+    try:
+        k = int(body.get("k", 10))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "k must be an integer")
+    results = {uid: _recommend_for_user(uid, k) for uid in user_ids}
+    return {"k": k, "results": results}
+
+
+@app.post("/api/cache/clear")
+def clear_cache():
+    """清空推荐结果缓存与解释缓存；供基准测试和缓存失效使用。"""
+    _clear_recommendation_cache()
+    return {
+        "cleared": True,
+        "cache_size": len(ENGINE["cache"]),
+        "explain_cache_size": len(ENGINE["explain_cache"]),
+    }
 
 
 @app.get("/api/audit")
@@ -98,7 +156,9 @@ def audit(limit: int = 20):
 def stats():
     return {"users": N_U, "items": N_I, "interactions": len(DATA["inter"]),
             "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
-            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"])}
+            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"]),
+            "explain_cache_size": len(ENGINE["explain_cache"]),
+            "scores_ready": ENGINE["scores"] is not None}
 
 
 if __name__ == "__main__":
