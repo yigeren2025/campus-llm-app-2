@@ -184,7 +184,7 @@
 | G | 分工、贡献占比与 Git 记录说明 | [contributions.md](contributions.md) |
 | H | 复现命令、环境与测试清单 | [README.md](../README.md)、[pytest.ini](../pytest.ini)、[tests](../tests) |
 
-> 附录中的最终数值表由 #45 产出；本提纲不提前复制数值。UI 过程截图/流程记录可由当前页面复现，终稿中是否放入正文或附录由 #46 决定。
+> 附录中的最终数值表由 #45 产出；本提纲不提前复制数值。数字—脚本—种子—输出对照见 [report_appendix.md](report_appendix.md)。UI 过程截图/流程记录可由当前页面复现，终稿中是否放入正文或附录由 #46 决定。
 
 ## 5. 提交单元 46 收尾清单
 
