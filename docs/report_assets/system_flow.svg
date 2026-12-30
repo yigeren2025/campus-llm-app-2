@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="38" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','SimHei',Arial,sans-serif" font-size="24" font-weight="700" fill="#111827">系统总体架构与数据流</text>
+
+  <rect x="40" y="100" width="245" height="220" rx="14" fill="#eef4ff" stroke="#4c8dff" stroke-width="2"/>
+  <text x="162" y="132" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="18" font-weight="700" fill="#1d4ed8">浏览器 / 四视图</text>
+  <text x="162" y="164" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="15" fill="#1f2937">身份 · 发布 · 推荐 · 审核记录</text>
+  <text x="162" y="198" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#374151">所有文本用 DOM/textContent 构建</text>
+  <text x="162" y="224" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#374151">加载 / 空态 / 错误 / 权限提示</text>
+  <text x="162" y="250" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#374151">前端权限提示≠服务端鉴权</text>
+  <text x="162" y="286" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#6b7280">fetch JSON → /api/*</text>
+
+  <rect x="355" y="92" width="360" height="240" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="535" y="124" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="18" font-weight="700" fill="#047857">FastAPI app/main.py</text>
+  <text x="535" y="156" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">/api/login · /api/publish · /api/recommend</text>
+  <text x="535" y="182" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">/api/recommend_batch · /api/cache/clear</text>
+  <text x="535" y="208" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">/api/audit · /api/stats</text>
+  <text x="535" y="244" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#374151">启动预热：ItemKNN.fit + score(R)</text>
+  <text x="535" y="270" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#374151">结果缓存 + 解释缓存</text>
+  <text x="535" y="302" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#6b7280">错误：400 / 404；LLM 失败 200 + degraded</text>
+
+  <rect x="790" y="50" width="360" height="92" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="970" y="80" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="16" font-weight="700" fill="#6d28d9">ml/data.py</text>
+  <text x="970" y="106" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">读取 CSV · 构建 R/W · 分层 holdout / k-fold</text>
+  <text x="970" y="128" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#6b7280">data/ D1—D4 为合成数据</text>
+
+  <rect x="790" y="166" width="360" height="92" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="970" y="196" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="16" font-weight="700" fill="#b45309">ml/recommend.py</text>
+  <text x="970" y="222" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">Popularity · ItemKNN · MF · SocialMF</text>
+  <text x="970" y="244" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#6b7280">P@K / R@K · 冷启动 folding / 归一化</text>
+
+  <rect x="790" y="282" width="360" height="112" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="970" y="312" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="16" font-weight="700" fill="#b91c1c">ml/llm_client.py</text>
+  <text x="970" y="338" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">mock / 云端 / 本地客户端 · 严格 schema</text>
+  <text x="970" y="362" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#374151">证据 span · parse/network 重试 · degraded</text>
+
+  <rect x="790" y="430" width="360" height="78" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="2"/>
+  <text x="970" y="460" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="16" font-weight="700" fill="#0369a1">ml/supervised.py · cluster.py · metrics.py</text>
+  <text x="970" y="486" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="14" fill="#1f2937">四类分类 · K-Means · 统一评估指标</text>
+
+  <rect x="40" y="470" width="245" height="165" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="162" y="502" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="16" font-weight="700" fill="#334155">scripts/exp_*.py</text>
+  <text x="162" y="530" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#334155">数据审计 / 特征 / 模型搜索</text>
+  <text x="162" y="554" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#334155">推荐 / 冷启动 / LLM 评估</text>
+  <text x="162" y="578" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#334155">性能基准：legacy vs current</text>
+  <text x="162" y="608" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="12" fill="#64748b">只读 data/、ml/，只写 reports/</text>
+
+  <rect x="355" y="460" width="360" height="180" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="535" y="492" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="16" font-weight="700" fill="#854d0e">reports/ 与 tests/</text>
+  <text x="535" y="520" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#374151">reports/*.json / *.md / *.csv</text>
+  <text x="535" y="544" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#374151">reports/experiments/{recommend,supervised,llm,perf}</text>
+  <text x="535" y="568" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#374151">reports/figures/ 5 张 SVG</text>
+  <text x="535" y="596" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#374151">pytest：接口 / 缓存 / LLM / UI / 性能</text>
+  <text x="535" y="620" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="12" fill="#6b7280">结果文件可回溯到脚本、seed 与命令</text>
+
+  <line x1="285" y1="210" x2="355" y2="210" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="715" y1="170" x2="790" y2="96" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="715" y1="210" x2="790" y2="210" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="715" y1="250" x2="790" y2="334" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="285" y1="552" x2="355" y2="552" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="535" y1="332" x2="535" y2="460" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <line x1="162" y1="320" x2="162" y2="470" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <line x1="715" y1="552" x2="790" y2="460" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+
+  <text x="600" y="702" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#4b5563">浏览器只通过 HTTP API 访问后端；实时请求读取启动时预计算分数，并复用结果/解释缓存。</text>
+  <text x="600" y="730" text-anchor="middle" font-family="'Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#4b5563">数据是合成 D1—D4；默认 LLM 是 mock / rule-mock，离线运行。</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#374151"/>
+    </marker>
+  </defs>
+</svg>
