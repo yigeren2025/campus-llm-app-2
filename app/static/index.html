@@ -11,6 +11,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"
 header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 header h1{font-size:17px;margin:0;font-weight:600}
 .badge{font-size:12px;color:var(--dim);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
 main{max-width:1080px;margin:0 auto;padding:22px;display:grid;gap:18px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 section h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:600;letter-spacing:.04em}
@@ -24,13 +26,16 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)
 .card .m{font-size:12px;color:var(--dim)}
 .card .r{font-size:13px;margin-top:8px;color:#cfd6e2;border-left:2px solid var(--acc);padding-left:8px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--dim);font-weight:600}
 .tag{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid}
 .tag.normal{color:var(--ok);border-color:var(--ok)}
 .tag.ad{color:var(--warn);border-color:var(--warn)}
 .tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
 .muted{color:var(--dim);font-size:13px}
+.evidence{margin-top:8px}
+.evidence .context{margin-top:4px;background:#0f1216;border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.7}
+mark{background:#3a2d16;color:#ffd479;padding:0 2px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -69,18 +74,145 @@ th{color:var(--dim);font-weight:600}
 
   <section>
     <h2>审核记录</h2>
-    <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th></tr></thead>
-    <tbody id="logs"></tbody></table>
+    <table>
+      <thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th><th>来源</th><th>状态</th></tr></thead>
+      <tbody id="logs"></tbody>
+    </table>
   </section>
 </main>
 <script>
 const $=s=>document.querySelector(s);
-async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${r.audit.label}">${r.audit.label}</span> 置信度 ${r.audit.confidence} · 证据「${r.audit.evidence}」 · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();}catch(e){alert(e.message);}}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}</div><div class="r">${x.reason}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${e.message}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('');}
+const LABELS=['normal','ad','abuse','privacy'];
+function node(tag,cls,text){
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text!==undefined)n.textContent=String(text);
+  return n;
+}
+function labelNode(label){
+  const raw=label===undefined||label===null?'normal':String(label);
+  return node('span','tag '+(LABELS.includes(raw)?raw:'normal'),raw);
+}
+function sourceNode(result){
+  const source=result&&result.source?String(result.source):'unknown';
+  const n=node('span','badge','来源：'+source);
+  if(result&&result.degraded)n.classList.add('warn');
+  return n;
+}
+function degradedNode(result){
+  const degraded=!!(result&&result.degraded);
+  return node('span','badge '+(degraded?'warn':'ok'),degraded?'已降级':'正常');
+}
+function evidenceNode(text,result){
+  const rawText=typeof text==='string'?text:String(text===undefined||text===null?'':text);
+  const evidence=result&&typeof result.evidence==='string'?result.evidence:'';
+  const wrap=node('div','evidence');
+  if(!evidence){wrap.appendChild(node('span','muted','证据：空'));return wrap;}
+  wrap.appendChild(node('span','muted','证据：'));
+  const span=result&&Array.isArray(result.evidence_span)?result.evidence_span:null;
+  const start=span&&span.length===2?Number(span[0]):NaN;
+  const end=span&&span.length===2?Number(span[1]):NaN;
+  const context=node('div','context');
+  if(Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&start<end&&end<=rawText.length&&rawText.slice(start,end)===evidence){
+    context.appendChild(document.createTextNode(rawText.slice(0,start)));
+    context.appendChild(node('mark',null,evidence));
+    context.appendChild(document.createTextNode(rawText.slice(end)));
+    wrap.appendChild(context);
+    wrap.appendChild(node('span','muted','span ['+start+', '+end+']'));
+  }else{
+    context.textContent=evidence;
+    wrap.appendChild(context);
+  }
+  return wrap;
+}
+function renderAudit(text,audit,published){
+  const box=$('#auditBox');
+  box.replaceChildren();
+  const head=node('div','row');
+  head.append(
+    node('span','muted','审核结果 '),
+    labelNode(audit.label),
+    node('span','muted','置信度 '+String(audit.confidence)),
+    sourceNode(audit),
+    degradedNode(audit)
+  );
+  box.append(head,evidenceNode(text,audit),node('div','muted',published?'已发布':'已拦截'));
+}
+async function api(u,o){
+  const r=await fetch(u,o);
+  if(!r.ok){
+    const p=await r.json().catch(()=>({}));
+    throw new Error(p.detail||String(r.status));
+  }
+  return r.json();
+}
+async function stats(){
+  const s=await api('/api/stats');
+  $('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;
+}
+async function login(){
+  const uid=$('#uid').value.trim();
+  try{
+    const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});
+    $('#who').textContent='当前：'+r.name;
+    rec();
+  }catch(e){alert(e.message);}
+}
+async function publish(){
+  const t=$('#txt').value.trim();
+  if(!t)return;
+  try{
+    const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+    renderAudit(t,r.audit,r.published);
+    $('#txt').value='';
+    logs();
+  }catch(e){alert(e.message);}
+}
+async function rec(){
+  const uid=$('#uid').value.trim(),k=$('#k').value;
+  try{
+    const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);
+    const box=$('#recs');
+    box.replaceChildren();
+    if(!list.length){box.appendChild(node('div','muted','暂无推荐'));return;}
+    for(const item of list){
+      const card=node('div','card');
+      card.append(
+        node('div','t',item.title),
+        node('div','m',`${item.category} · 分数 ${item.score} · ${item.item_id}`),
+        node('div','r','推荐理由：'+String(item.reason))
+      );
+      box.appendChild(card);
+    }
+  }catch(e){
+    $('#recs').replaceChildren(node('div','muted',e.message));
+  }
+}
+async function logs(){
+  const list=await api('/api/audit?limit=15');
+  const body=$('#logs');
+  body.replaceChildren();
+  for(const x of list.slice().reverse()){
+    const tr=document.createElement('tr');
+    const evidenceCell=document.createElement('td');
+    evidenceCell.appendChild(evidenceNode(x.text,x));
+    const labelCell=document.createElement('td');
+    labelCell.appendChild(labelNode(x.label));
+    const sourceCell=document.createElement('td');
+    sourceCell.appendChild(sourceNode(x));
+    const stateCell=document.createElement('td');
+    stateCell.appendChild(degradedNode(x));
+    tr.append(
+      node('td',null,String(x.text||'').slice(0,26)),
+      labelCell,
+      node('td',null,x.confidence),
+      evidenceCell,
+      sourceCell,
+      stateCell
+    );
+    body.appendChild(tr);
+  }
+}
 stats();logs();setInterval(stats,15000);
 </script>
 </body>
